@@ -18,3 +18,5 @@ An Open SaaS extension for team workspaces. Background jobs recheck membership b
 
 **[PEDOT Multiphysics](https://github.com/rehanjafar/pedot-multiphysics)** · Scientific computing  
 An exploratory Python simulator for conductive polymer growth. The electric field updates as the deposits grow.
+
+<a href="https://rehanjafar.github.io/rehanjafar/commits/"><img src="assets/commit-reef.svg" width="950" alt="Explore Commit Reef, an interactive 3D map of my public GitHub commits"></a>
