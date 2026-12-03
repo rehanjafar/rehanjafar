@@ -1,6 +1,6 @@
 # After the rain
 
-Moonlit ASCII pond drawn from code. No reel pixels, extracted artwork, sample source, or third-party renderer code are included. Visual reference: [Ercan (@lartechol), Six koi circling the moon’s reflection](https://www.instagram.com/reel/DgVHNMDBT8w/). This interpretation deliberately omits the original's coordinated orbit and keeps the reflection visible from the start.
+A procedural ASCII pond with six independently steered koi, a persistent moon reflection, and overlapping rain ripples.
 
 ## Run
 
