@@ -22,10 +22,8 @@ An exploratory Python simulator for conductive polymer growth. The electric fiel
 **[Toggle](https://github.com/rehanjafar/toggle-app)** · Product design  
 A cat-themed, local-first tracker for habits, focus sessions, and a daily photo journal. [Try the app](https://toggle-eta.vercel.app/)
 
-<a href="https://rehanjafar.github.io/rehanjafar/commits/">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/commit-reef.svg">
-    <source media="(prefers-color-scheme: light)" srcset="assets/commit-reef-light.svg">
-    <img src="assets/commit-reef-light.svg" width="950" alt="Explore Commit Reef, an interactive 3D map of my public GitHub commits">
-  </picture>
-</a>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/reef-relief-dark.gif">
+  <source media="(prefers-color-scheme: light)" srcset="assets/reef-relief-light.gif">
+  <img src="assets/reef-relief-light.gif" width="900" alt="Reef Relief: an animated isometric map of my indexed public commits. Each tile is a day, and taller tiles represent more commits.">
+</picture>
