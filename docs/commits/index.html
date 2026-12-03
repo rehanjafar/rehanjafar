@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#0a1419"><meta name="description" content="A 3D map of Rehan Jafar’s public GitHub commits.">
+<title>Commit Reef · Rehan Jafar</title><link rel="stylesheet" href="reef.css"><script src="snapshot.js" defer></script><script src="reef.js" defer></script></head>
+<body><main><header class="mast"><a class="back" href="https://github.com/rehanjafar">↖ REHAN JAFAR / GITHUB</a><span class="signal"><i></i> PUBLIC COMMIT LOG</span></header>
+<section class="intro"><div><p class="kicker">AFTER THE RAIN / 02</p><h1>Commit Reef</h1><p class="deck">A 3D map of my public commits. Each column is a day; the busier the day, the higher it rises.</p></div><div class="stat"><b id="total">—</b><span>PUBLIC COMMITS</span></div></section>
+<section class="card" aria-label="Interactive contribution map">
+ <div class="toolbar"><div class="group" aria-label="Date range"><button id="short" type="button" aria-pressed="true">90 days</button><button id="long" type="button" aria-pressed="false">1 year</button></div><div class="group"><button id="left" type="button" aria-label="Rotate left">↶</button><button id="right" type="button" aria-label="Rotate right">↷</button><button id="reset" type="button">Reset</button></div></div>
+ <div class="terrain"><canvas id="reef" aria-label="Commit columns in 3D. Use arrow keys to select a day." tabindex="0"></canvas><div class="axis" aria-hidden="true"><span>EARLIER</span><span>RECENT</span></div></div>
+ <div class="under"><span>Drag to rotate · tap a column</span><div class="legend" aria-label="Color scale: quiet to busy">QUIET <i></i><i></i><i></i><i></i> BUSY</div></div>
+</section>
+<section class="detail" aria-label="Selected date"><div><p class="kicker">SELECTED DAY <span id="utc">/ UTC</span></p><h2 id="day">—</h2></div><div class="group" aria-label="Move between days"><button id="prev" type="button" aria-label="Previous day">←</button><button id="next" type="button" aria-label="Next day">→</button></div><div id="summary" role="status" aria-live="polite"></div><ul id="repos"></ul></section>
+<footer><span id="status">Loading public commit history…</span><span>Default branches only · UTC dates</span></footer></main></body></html>
