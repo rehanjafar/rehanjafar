@@ -2,7 +2,9 @@
 const account='rehanjafar', DAY=86400000, canvas=document.querySelector('#reef'), ctx=canvas.getContext('2d');
 const el=id=>document.getElementById(id), iso=t=>new Date(t).toISOString().slice(0,10);
 const fmt=new Intl.DateTimeFormat('en',{weekday:'long',month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
-const palette=['#325053','#6b8983','#9a9a80','#bd8e70','#ffd0a2'];
+const systemTheme=matchMedia('(prefers-color-scheme: dark)');
+const themes=new Set(['system','light','dark']);
+let palette=[];
 const initial={yaw:-.40,pitch:.67};
 let {yaw,pitch}=initial,range=90,snap=window.REEF_SNAPSHOT, days=[],selected=0,hover=null,faces=[],frame=0,gesture=null,dimensions={w:0,h:0};
 function shading(hex,m){
@@ -34,8 +36,10 @@ function draw(){
  frame=0; const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h||!days.length)return;
  const dpr=Math.min(devicePixelRatio||1,2); if(dimensions.w!==w||dimensions.h!==h||canvas.width!==Math.round(w*dpr)){dimensions={w,h};canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
- const grad=ctx.createRadialGradient(w*.50,h*.43,0,w*.50,h*.43,Math.max(w*.64,h*.8));
- grad.addColorStop(0,'#142b32');grad.addColorStop(1,'#09141a');ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
+ const css=getComputedStyle(document.documentElement);const color=k=>css.getPropertyValue(k).trim();
+ palette=Array.from({length:5},(_,i)=>color('--c'+i));
+ const grid=color('--grid'),highlight=color('--highlight');
+ ctx.fillStyle=color('--plot');ctx.fillRect(0,0,w,h);
  const row=7, offset=new Date(days[0].date+'T00:00:00Z').getUTCDay(), cols=Math.ceil((days.length+offset)/row), halfX=cols*.5;
  const co=Math.cos(yaw),si=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
  function raw(x,y,z){const u=x*co-y*si,v=x*si+y*co;return [u,v*sp-z*cp,v*cp+z*sp]}
@@ -52,8 +56,8 @@ function draw(){
  const pr=(x,y,z=0)=>screen(raw(x,y,z));
  function poly(p,fill,stroke){ctx.beginPath();ctx.moveTo(...p[0]);for(const m of p.slice(1))ctx.lineTo(...m);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
  const base=[[-halfX-.45,-3.95],[halfX+.22,-3.95],[halfX+.22,3.78],[-halfX-.45,3.78]].map(([x,y])=>pr(x,y,-.08));
- poly(base,'#0e2229','#345058');
- ctx.lineWidth=.65;ctx.strokeStyle='#315058';ctx.beginPath();
+ poly(base,color('--plate'),grid);
+ ctx.lineWidth=.65;ctx.strokeStyle=grid;ctx.beginPath();
  for(let i=1;i<cols;i++){const x=i-halfX-.11;ctx.moveTo(...pr(x,-3.75,-.06));ctx.lineTo(...pr(x,3.60,-.06))}
  ctx.stroke();
  const side1=si>=0?[1,2,6,5]:[0,3,7,4],side2=co>=0?[2,3,7,6]:[0,1,5,4];
@@ -61,13 +65,13 @@ function draw(){
  for(const b of boxes.sort((a,b)=>a.dep-b.dep)){
    const p=b.pts.map(screen),color=cellColor(b.d.n),active=b.i===selected,hot=b.i===hover;
    for(const [side,m] of [[side1,.59],[side2,.76],[ [4,5,6,7],1]]){
-     const f=side.map(i=>p[i]);poly(f,m===1?color:shading(color,m),m===1&&(active||hot)?'#fff1d7':null);faces.push({f,i:b.i});
+     const f=side.map(i=>p[i]);poly(f,m===1?color:shading(color,m),m===1&&(active||hot)?highlight:null);faces.push({f,i:b.i});
    }
  }
  const pos=boxes.find(b=>b.i===(hover??selected));if(pos){
    const p=screen(pos.pts[4].map((v,i)=>(v+pos.pts[6][i])*.5)); const x=Math.min(w-34,Math.max(34,p[0])),y=Math.max(19,p[1]-15);
-   ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(x,y);ctx.strokeStyle='#ebba94';ctx.lineWidth=1;ctx.stroke();
-   ctx.fillStyle='#fff0d7';ctx.beginPath();ctx.arc(...p,2.25,0,Math.PI*2);ctx.fill();
+   ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(x,y);ctx.strokeStyle=highlight;ctx.lineWidth=1;ctx.stroke();
+   ctx.fillStyle=highlight;ctx.beginPath();ctx.arc(...p,2.25,0,Math.PI*2);ctx.fill();
    ctx.font='600 11px ui-monospace, monospace';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(String(pos.d.n),x,y);
  }
 }
@@ -89,6 +93,17 @@ for(const [key,amount] of [['left',-.27],['right',.27]])el(key).onclick=()=>{yaw
 el('reset').onclick=()=>{({yaw,pitch}=initial);hover=null;queue()};
 el('prev').onclick=()=>choose(selected-1);el('next').onclick=()=>choose(selected+1);
 el('short').onclick=()=>setRange(90,true);el('long').onclick=()=>setRange(365,true);
+function setTheme(value,store=false){
+ const mode=themes.has(value)?value:'system';const root=document.documentElement;
+ if(mode==='system')delete root.dataset.theme;else root.dataset.theme=mode;
+ el('theme').value=mode;
+ if(store){try{localStorage.setItem('commit-reef-theme',mode)}catch{}}
+ queue();
+}
+let savedTheme;try{savedTheme=localStorage.getItem('commit-reef-theme')}catch{}
+setTheme(savedTheme);
+el('theme').addEventListener('change',e=>setTheme(e.currentTarget.value,true));
+systemTheme.addEventListener('change',queue);
 new ResizeObserver(queue).observe(canvas);
 function showStatus(msg){el('status').textContent=msg}
 async function refresh(){
