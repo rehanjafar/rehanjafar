@@ -2,7 +2,7 @@
 
 Computer Science at the University of Waterloo. I build local developer tools, team software, and simulations.
 
-[Portfolio](https://rehanjafar.github.io/rehanjafar/) · [LinkedIn](https://www.linkedin.com/in/rehan-jafar) · [X](https://x.com/rehanjfr)
+[LinkedIn](https://www.linkedin.com/in/rehan-jafar) · [X](https://x.com/rehanjfr)
 
 <a href="pond/SOURCE.md"><img src="assets/koi-pond.gif" alt="Six ASCII koi swim through rain ripples and reflected moonlight." width="950"></a>
 
