@@ -2,7 +2,7 @@
 
 Computer Science at the University of Waterloo. I build local developer tools, team software, and simulations.
 
-[LinkedIn](https://www.linkedin.com/in/rehan-jafar) · [X](https://x.com/rehanjfr)
+[Portfolio](https://rehanjafar.github.io/rehanjafar/) · [LinkedIn](https://www.linkedin.com/in/rehan-jafar) · [X](https://x.com/rehanjfr)
 
 <a href="pond/SOURCE.md"><img src="assets/koi-pond.gif" alt="Six ASCII koi swim through rain ripples and reflected moonlight." width="950"></a>
 
@@ -18,6 +18,9 @@ An Open SaaS extension for team workspaces. Background jobs recheck membership b
 
 **[PEDOT Multiphysics](https://github.com/rehanjafar/pedot-multiphysics)** · Scientific computing  
 An exploratory Python simulator for conductive polymer growth. The electric field updates as the deposits grow.
+
+**[Toggle](https://github.com/rehanjafar/toggle-app)** · Product design  
+A cat-themed, local-first tracker for habits, focus sessions, and a daily photo journal. [Try the app](https://toggle-eta.vercel.app/)
 
 <a href="https://rehanjafar.github.io/rehanjafar/commits/">
   <picture>
