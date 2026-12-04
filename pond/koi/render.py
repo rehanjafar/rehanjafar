@@ -1,6 +1,7 @@
 """Glyph atlas, scene composition and rendering/export CLI."""
 import argparse
 import os
+from math import isfinite
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -38,8 +39,22 @@ def main():
     p.add_argument('--font',default=os.environ.get('KOI_FONT',FONT))
     p.add_argument('--still',type=float)
     args=p.parse_args()
-    sc=Scene(args.seed,args.period,args.font)
-    if args.still is not None: sc.frame(args.still).save(args.output); return
+    if not isfinite(args.period) or args.period <= 0:
+        p.error("--period must be a finite positive number")
+    if args.fps <= 0:
+        p.error("--fps must be a positive integer")
+    if args.still is not None and not isfinite(args.still):
+        p.error("--still must be a finite number")
+    if args.still is None and round(args.period * args.fps) < 2:
+        p.error("a render needs at least two frames; increase --period or --fps")
+    try:
+        sc=Scene(args.seed,args.period,args.font)
+    except OSError:
+        p.error(f"could not open monospace font {args.font!r}; pass --font or set KOI_FONT")
+    if args.still is not None:
+        args.output.parent.mkdir(exist_ok=True, parents=True)
+        sc.frame(args.still).save(args.output)
+        return
     args.output.mkdir(exist_ok=True,parents=True)
     for i in range(round(args.period*args.fps)):
         sc.frame(i/args.fps).save(args.output/f'{i:05d}.png',compress_level=1)

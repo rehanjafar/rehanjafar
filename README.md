@@ -11,7 +11,7 @@ Computer Science at the University of Waterloo. I build local developer tools, t
 ## Selected work
 
 **[Local Engineer](https://github.com/rehanjafar/local-engineer)** · Developer tools  
-Queue maintenance jobs against specific Git commits. Ollama runs locally and returns patches for review.
+An experimental CLI for running local coding jobs against a Git snapshot and reviewing the resulting patch.
 
 **[Workspace Permissions for Wasp](https://github.com/rehanjafar/multi-tenancy-privileged-wasp)** · Backend engineering  
 An Open SaaS extension for team workspaces. Background jobs recheck membership before reading tasks and before saving results. [Implementation walkthrough](https://github.com/rehanjafar/multi-tenancy-privileged-wasp/blob/main/docs/walkthrough.md)

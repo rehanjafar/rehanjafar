@@ -13,8 +13,10 @@ source .venv/bin/activate
 pip install -r requirements.txt
 python -m unittest -v
 python -m koi.render --still 8 --output /tmp/pond.png
-./export.sh
+./export.sh /tmp/koi-pond.gif
 ```
+
+The explicit export path is relative to your current directory (absolute paths work too). Omit it only when you want to replace the README GIF.
 
 Pass `--font /path/to/mono.ttf` to the Python tools if you use a different system. For export, set the `KOI_FONT` environment variable. Set `PYTHON` or `FFMPEG` to override the executable, and `FPS` or `PERIOD` to change the GIF's timing. Optional desktop preview: `python -m koi.live` needs Tk and a display (WSLg or another desktop).
 
