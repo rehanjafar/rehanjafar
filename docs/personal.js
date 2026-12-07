@@ -19,6 +19,8 @@
     svg.setAttribute('aria-label','One year of recorded public commit activity through '+snapshot.asOf);
     document.getElementById('activity-period').textContent='through '+new Intl.DateTimeFormat('en',{month:'short',day:'numeric',timeZone:'UTC'}).format(end);
   }
+  // Let the homepage paint before making the separate, perpetual koi.
+  function startStudy() {
   const canvas=document.getElementById('koi-study'), toggle=document.getElementById('art-motion');
   const ctx=canvas?.getContext('2d');if(!ctx)return;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)'), pts=[], tau=Math.PI*2;
@@ -43,6 +45,7 @@
     const a=i*tau/40,n=hash(i,9),r=Math.sqrt(n)*4.2;
     pts.push({x:curve(.12)+side*18+Math.cos(a)*r,y:-91+Math.sin(a)*r,z:9+Math.cos(a)*2,t:.12,shade:.5,n,color:i%8===0?[245,235,210]:[31,28,23]});
   }
+  const visiblePoints=pts.filter(p=>p.n>.34);
   let playing=!reduce.matches,inView=true,frame=0,last=0,phase=.28,lean=0;
   function paint(now){
     frame=0;const dt=last?Math.min(38,now-last):0;
@@ -53,7 +56,7 @@
     const rings=ctx.createRadialGradient(145,216,8,145,216,96);
     rings.addColorStop(0,'#a7aa8f22');rings.addColorStop(1,'#a7aa8f00');
     ctx.fillStyle=rings;ctx.fillRect(38,112,214,194);
-    const cloud=pts.filter(p=>p.n>.34).map(p=>{
+    const cloud=visiblePoints.map(p=>{
       const flex=Math.sin(phase*3+p.t*5)*11*Math.max(0,p.t-.16), x=p.x+flex;
       return {p,x:x*c+p.z*s,z:p.z*c-x*s};
     }).sort((a,b)=>a.z-b.z);
@@ -75,4 +78,13 @@
   document.addEventListener('visibilitychange',refresh);
   if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{inView=e.isIntersecting;refresh();}).observe(canvas);
   toggle.textContent=playing?'Pause':'Play';refresh();
+  }
+  const entrance=document.querySelector('.koi-entrance');
+  function afterPaint(){
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(entrance?.open)entrance.addEventListener('close',afterPaint,{once:true});
+      else startStudy();
+    }));
+  }
+  afterPaint();
 })();
