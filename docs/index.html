@@ -1,49 +1,57 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><meta name="description" content="Projects and experiments by Rehan Jafar, a computer science student at the University of Waterloo.">
-<title>Rehan Jafar · Projects & experiments</title><link rel="icon" href="folio-media/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="studio.css">
-<link rel="stylesheet" href="koi-entrance.css"><script src="koi-entrance.js" defer></script>
-<script src="studio.js" defer></script><script src="folio-pond.js" defer></script>
-</head><body id="top">
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Rehan Jafar’s portfolio: software, simulations, and generative art at Waterloo.">
+<meta name="theme-color" content="#e4e7dd">
+<title>Rehan Jafar · Projects &amp; experiments</title>
+<link rel="icon" href="folio-media/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="atlas.css"><link rel="stylesheet" href="koi-entrance.css">
+<script src="atlas.js" defer></script><script src="koi-entrance.js" defer></script>
+</head>
+<body id="top">
 <dialog class="koi-entrance" aria-label="Portfolio introduction"><canvas aria-hidden="true"></canvas><button type="button" autofocus>Skip intro</button></dialog>
 <a class="skip" href="#main">Skip to content</a>
-<header class="mast"><div class="wrap mast-row"><a class="signature" href="#top"><i aria-hidden="true"></i>Rehan Jafar</a><nav aria-label="Main"><a href="#work">Work</a><a href="#lab">Lab</a><a href="#about">About</a></nav><a class="mast-source" href="https://github.com/rehanjafar">GitHub <span aria-hidden="true">↗︎</span></a></div></header>
+<header class="bar">
+<a class="wordmark" href="./" aria-label="Rehan Jafar, home"><span class="sigil" aria-hidden="true">rj</span><span>rehan jafar</span></a>
+<nav aria-label="Main navigation"><a href="#work">Work</a><a href="#lab">Playground</a><a href="#about">Info</a></nav>
+<a class="mode" id="mode" href="?view=list#work">List view</a>
+</header>
 <main id="main">
-<section class="cover wrap" aria-labelledby="name">
-<div class="intro">
-<p class="eyebrow"><span class="pip"></span> COMPUTER SCIENCE · WATERLOO</p>
-<h1 id="name">Rehan<br class="namebreak"> Jafar<span>.</span></h1>
-<p class="lede">I study computer science at the University of Waterloo. I build local tools, run simulations, and make things like the pond on this page.</p>
-<div class="direct"><a href="#work">Selected work <span aria-hidden="true">↓</span></a><a href="mailto:rjafar@uwaterloo.ca">Email <span aria-hidden="true">↗︎</span></a></div>
+<section class="gallery" aria-labelledby="name">
+<div class="intro"><p class="eyebrow"><span></span> WATERLOO, ON</p><h1 id="name">Rehan<br> Jafar<span>.</span></h1><p>Computer science at Waterloo.<br> I build software and things that move.</p><a href="#about">More about me <span aria-hidden="true">↗</span></a></div>
+<div class="space" aria-label="Interactive project gallery" hidden>
+<div class="grid-lines" aria-hidden="true"></div>
+<div class="orbit" tabindex="0" role="group" aria-label="Projects. Drag or use the left and right arrow keys to browse." aria-describedby="gallery-help"></div>
+<div class="station"><div><p class="eyebrow" id="focus-category"></p><a id="focus-project" href="#work">Selected project</a></div><output id="focus-count" aria-live="polite"></output></div>
+<div class="remote"><button type="button" id="previous" aria-label="Previous project">←</button><input id="rotate" type="range" min="0" max="5" value="0" aria-label="Choose project"><button type="button" id="next" aria-label="Next project">→</button></div>
+<p class="gallery-help" id="gallery-help">Drag to browse <span>·</span> Select a card to center it</p>
 </div>
-<figure class="pond" data-pond>
-<div class="water">
-<canvas aria-hidden="true" hidden></canvas>
-<div class="pond-tag"><span>FIG. 01</span><span>AFTER THE RAIN</span></div>
-<div class="water-index" aria-hidden="true">01 <span> / </span> RJ</div>
-</div>
-<figcaption><a href="work/after-the-rain/">About the pond <span aria-hidden="true">↗︎</span></a><span class="figure-actions"><button type="button" data-drop hidden>Make a ripple</button><button type="button" data-motion hidden>Pause</button></span></figcaption>
-</figure>
+<p class="gallery-footer"><span>Software · simulations · generative art</span><a href="#work">Scroll for work <b aria-hidden="true">↓</b></a></p>
 </section>
-<section class="folio wrap" id="work" aria-labelledby="selected">
-<div class="section-head"><p class="eyebrow">01 / WORK</p><h2 id="selected">Selected work</h2><p>Developer tools, a team backend, and a physics simulation.</p></div>
-<div class="work-list">
-<a class="entry" href="work/waterloo-safari-reader/"><span class="entry-no">01</span><div><h3>Waterloo Safari Reader</h3><p>A local course reader that leaves the signed-in session in Safari.</p></div><span class="entry-kind">Safari · Python</span><span class="out" aria-hidden="true">↗︎</span></a>
-<a class="entry" href="work/pedot-multiphysics/"><span class="entry-no">02</span><div><h3>PEDOT Multiphysics</h3><p>A simulation of polymer growth that solves the field again as deposits change the geometry.</p></div><span class="entry-kind">Simulation</span><span class="out" aria-hidden="true">↗︎</span></a>
-<a class="entry" href="work/wasp-workspaces/"><span class="entry-no">03</span><div><h3>Wasp Workspaces</h3><p>A team-workspace extension that checks permissions both when a job is queued and when it runs.</p></div><span class="entry-kind">Backend</span><span class="out" aria-hidden="true">↗︎</span></a>
-<a class="entry" href="work/local-engineer/"><span class="entry-no">04</span><div><h3>Local Engineer</h3><p>A terminal prototype for reviewing maintenance changes from a local model.</p></div><span class="entry-kind">Developer tools</span><span class="out" aria-hidden="true">↗︎</span></a>
+<section class="section" id="work" aria-labelledby="work-heading">
+<div class="section-label"><p class="eyebrow">01 / PROJECTS</p><h2 id="work-heading">Selected work</h2><p>Four projects, what they do, and how they’re built.</p></div>
+<div class="cards">
+<a class="project" data-orbit data-category="Browser tool" href="work/waterloo-safari-reader/"><img src="folio-media/waterloo-safari-reader.svg" alt="" width="680" height="370" loading="lazy"><div><h3>Waterloo Safari Reader</h3><p>Course material out, Safari session stays put.</p><span>Browser tool</span></div></a>
+<a class="project" data-orbit data-category="Scientific computing" href="work/pedot-multiphysics/"><img src="folio-media/pedot-multiphysics.svg" alt="" width="680" height="370" loading="lazy"><div><h3>PEDOT Multiphysics</h3><p>Simulating polymer growth as deposits change the electric field.</p><span>Simulation</span></div></a>
+<a class="project" data-orbit data-category="Backend engineering" href="work/wasp-workspaces/"><img src="folio-media/wasp-workspaces.svg" alt="" width="680" height="370" loading="lazy"><div><h3>Wasp Workspaces</h3><p>Workspace permissions that hold up when jobs run later.</p><span>Backend</span></div></a>
+<a class="project" data-orbit data-category="Developer tools" href="work/local-engineer/"><img src="folio-media/local-engineer.svg" alt="" width="680" height="370" loading="lazy"><div><h3>Local Engineer</h3><p>A terminal prototype for reviewing changes from a local model.</p><span>Developer tools</span></div></a>
 </div>
 </section>
-<section class="folio wrap" id="lab" aria-labelledby="experiments">
-<div class="section-head"><p class="eyebrow">02 / LAB</p><h2 id="experiments">Experiments</h2></div>
-<div class="lab-grid">
-<a class="plate" href="work/after-the-rain/"><img loading="lazy" src="images/pond-still.webp" width="950" height="480" alt="Pale ASCII koi swim through moonlit water"><div><span class="eyebrow">PROCEDURAL ART</span><h3>After the Rain <span aria-hidden="true">↗︎</span></h3></div></a>
-<a class="plate" href="work/reef-relief/"><img loading="lazy" src="folio-media/relief-poster.webp" width="750" height="364" alt="An isometric field of green GitHub contribution columns"><div><span class="eyebrow">DATA VISUALIZATION</span><h3>Reef Relief <span aria-hidden="true">↗︎</span></h3></div></a>
+<section class="section" id="lab" aria-labelledby="lab-heading">
+<div class="section-label"><p class="eyebrow">02 / EXPERIMENTS</p><h2 id="lab-heading">Playground</h2><p>A shelf for visual experiments and prototypes.</p></div>
+<div class="cards lab">
+<a class="project" data-orbit data-category="Procedural art" href="work/after-the-rain/"><img src="images/pond-still.webp" alt="" width="950" height="480" loading="lazy"><div><h3>After the Rain</h3><p>The koi pond, rendered in ASCII.</p><span>Generative art</span></div></a>
+<a class="project" data-orbit data-category="Data visualization" href="work/reef-relief/"><img src="folio-media/relief-poster.webp" alt="" width="750" height="364" loading="lazy"><div><h3>Reef Relief</h3><p>GitHub activity as an isometric landscape.</p><span>Data visualization</span></div></a>
 </div>
-<nav class="lab-index" aria-label="More experiments"><a href="work/toggle/">Toggle ↗︎</a><a href="work/iris/">Iris ↗︎</a><a href="work/access-relay/">Access Relay ↗︎</a><a href="work/window-test/">Window Test ↗︎</a></nav>
+<nav class="lab-links" aria-label="More experiments"><a href="work/toggle/">Toggle</a><a href="work/iris/">Iris</a><a href="work/access-relay/">Access Relay</a><a href="work/window-test/">Window Test</a></nav>
 </section>
-<section class="folio wrap end" id="about" aria-labelledby="about-h"><div class="section-head"><p class="eyebrow">03 / ABOUT</p><h2 id="about-h">Elsewhere</h2></div><div><p>I’m based in Waterloo. I like making tools I can run on my own machine and finding ways to make the results easier to see and check.</p><nav aria-label="Contact"><a href="mailto:rjafar@uwaterloo.ca">Email ↗︎</a><a href="https://www.linkedin.com/in/rehan-jafar">LinkedIn ↗︎</a><a href="https://github.com/rehanjafar">GitHub ↗︎</a><a href="https://x.com/rehanjfr">X ↗︎</a></nav></div></section>
+<section class="section about" id="about" aria-labelledby="about-heading">
+<div class="section-label"><p class="eyebrow">03 / INFO</p><h2 id="about-heading">Hi, I’m Rehan.</h2></div>
+<div><p>I study computer science at the University of Waterloo. I like tools I can run on my own machine, interfaces that make complex things easier to see, and small projects that are fun to open.</p>
+<nav class="lab-links" aria-label="Contact"><a href="mailto:rjafar@uwaterloo.ca">Email</a><a href="https://github.com/rehanjafar">GitHub</a><a href="https://www.linkedin.com/in/rehan-jafar">LinkedIn</a><a href="https://x.com/rehanjfr">X</a></nav></div>
+</section>
 </main>
-<footer class="wrap colophon"><span>RJ / WATERLOO</span><a href="#top">Back to top ↑</a></footer>
+<footer class="bar end"><span>Rehan Jafar / Waterloo</span><a href="#top">Back to top ↑</a></footer>
 </body></html>
