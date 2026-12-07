@@ -6,3 +6,5 @@
 .koi-entrance button:focus-visible{outline:2px solid #efeeeb;outline-offset:3px}
 .koi-entrance.is-opening button{opacity:0;transition:opacity .25s}
 html.koi-playing,html.koi-playing body{overflow:hidden;overscroll-behavior:none}
+.koi-entrance{opacity:1;transition:opacity 135ms ease-out}
+.koi-entrance.is-opening{opacity:0;pointer-events:none}

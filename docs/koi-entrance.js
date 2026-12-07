@@ -3,12 +3,11 @@
   const scene = document.querySelector('.koi-entrance');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   if (!scene?.showModal || reduce.matches || location.hash) return;
-  try { if (sessionStorage.getItem('ascii-koi-seen')) return; } catch {}
   const canvas = scene.querySelector('canvas'), skip = scene.querySelector('button');
   const ctx = canvas.getContext('2d');
   if (!ctx || typeof Path2D !== 'function') return;
-  const root = document.documentElement, tau = Math.PI * 2;
-  const assemble = 1920, release = 2850, dissolve = 800;
+  const root = document.documentElement;
+  const assemble = 580, minimum = 700, maximum = 1400;
   const clamp = x => Math.max(0, Math.min(1, x));
   const ease = x => x*x*(3-2*x);
   const mix = (a,b,x) => a+(b-a)*x;
@@ -39,70 +38,78 @@
       // Start wide. Slightly later arrivals at the tail make the outline readable as it fills in.
       lag:(x< -130?.12:0)+b*.26});
   }
-  let w,h,dpr,vignette,frame=0,deadline,t0,active=true;
+  const field=document.createElement('canvas'), bg=field.getContext('2d');
+  if(!bg)return;
+  let w,h,dpr,frame=0,deadline,settle,fadeTimer,t0,last=-Infinity,active=true,ready=document.readyState!=='loading';
   function size(){
     const box=canvas.getBoundingClientRect();
-    w=Math.max(1,box.width); h=Math.max(1,box.height);dpr=Math.min(devicePixelRatio||1,2);
+    w=Math.max(1,box.width);h=Math.max(1,box.height);dpr=Math.min(devicePixelRatio||1,1.75);
     canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    vignette=ctx.createRadialGradient(w*.48,h*.45,0,w*.48,h*.45,Math.hypot(w,h)*.65);
-    vignette.addColorStop(0,'#666767');vignette.addColorStop(.43,'#545556');vignette.addColorStop(1,'#343536');
+    field.width=Math.ceil(w);field.height=Math.ceil(h);
+    const grey=bg.createRadialGradient(w*.48,h*.45,0,w*.48,h*.45,Math.hypot(w,h)*.65);
+    grey.addColorStop(0,'#4c4d4e');grey.addColorStop(.46,'#3c3d3e');grey.addColorStop(1,'#252627');
+    bg.fillStyle=grey;bg.fillRect(0,0,w,h);
+    // Paint the grey character texture only on resize, not on every frame.
+    const step=w<500?15:19;
+    bg.font='9px ui-monospace,monospace';bg.textAlign='center';bg.textBaseline='middle';bg.fillStyle='#d7d6d0';
+    for(let y=step*.5;y<h;y+=step)for(let x=step*.5;x<w;x+=step){
+      const v=noise(x,y,4);if(v<.47)continue;
+      bg.globalAlpha=.017+v*.058+.021*Math.sin(y*.033+x*.013);
+      bg.fillText(' .:;~=+'[Math.floor(v*7)],x,y);
+    }
+    bg.globalAlpha=1;
   }
   function draw(now){
-    if(!active)return;
-    const ms=now-t0, p=clamp(ms/assemble), q=clamp((ms-release)/dissolve), swim=clamp((ms-assemble*.77)/1600);
-    const ratio=Math.min(1.46,w/562,h/340);
-    const centerX=w*(.487+swim*.074),centerY=h*(.515-swim*.048);
-    ctx.globalCompositeOperation='source-over';
-    ctx.globalAlpha=1;ctx.clearRect(0,0,w,h);ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);
+    frame=0;if(!active||scene.classList.contains('is-opening'))return;
+    if(now-last<29){frame=requestAnimationFrame(draw);return;}
+    last=now;
+    const ms=now-t0,p=clamp(ms/assemble),ratio=Math.min(1.46,w/562,h/340);
+    const cx=w*.50,cy=h*.52,cs=Math.cos(-.25),sn=Math.sin(-.25);
+    ctx.globalAlpha=1;ctx.drawImage(field,0,0,w,h);
     ctx.textAlign='center';ctx.textBaseline='middle';
-    // Grey water is a separate low-contrast character field.
-    const step=w<500?15:19;
-    ctx.font='9px ui-monospace,monospace';ctx.fillStyle='#d7d6d0';
-    for(let y=step*.5;y<h;y+=step) for(let x=step*.5;x<w;x+=step){
-      const v=noise(x,y,4);if(v<.47)continue;
-      ctx.globalAlpha=.019+v*.05+.027*Math.sin(y*.033+x*.013-ms*.001);
-      ctx.fillText(' .:;~=+'[Math.floor(v*7)],x,y);
-    }
-    ctx.globalAlpha=1;
-    const angle=-.25+Math.sin(swim*Math.PI)*.024, cs=Math.cos(angle), sn=Math.sin(angle);
-    ctx.font=Math.max(5,7.5*ratio).toFixed(2)+'px ui-monospace,SFMono-Regular,Consolas,monospace';
+    ctx.font=Math.max(5,7.7*ratio).toFixed(2)+'px ui-monospace,SFMono-Regular,Consolas,monospace';
     for(const dot of particles){
       const f=ease(clamp((p-dot.lag)/(1-dot.lag)));
-      const wave=Math.sin(ms*.006-dot.x*.019)*7*clamp((70-dot.x)/300)*swim;
-      const by=dot.y+wave;
-      const tx=centerX+(dot.x*cs-by*sn)*ratio,ty=centerY+(dot.x*sn+by*cs)*ratio;
+      const tx=cx+(dot.x*cs-dot.y*sn)*ratio,ty=cy+(dot.x*sn+dot.y*cs)*ratio;
       const x0=w*(.03+.94*dot.a),y0=h*(.09+.82*dot.b);
       const turn=(1-f)*f*(dot.c-.5)*Math.min(w,h)*.36;
-      const x=mix(x0,tx,f)+turn, y=mix(y0,ty,f)-turn*.46;
-      ctx.globalAlpha=Math.min(1,.22+dot.c*.19+f*.66);
-      ctx.fillStyle=f>.54?dot.ink:'#dfdfd8';ctx.fillText(f>.61?dot.glyph:dot.cloud,x,y);
+      ctx.globalAlpha=Math.min(1,.24+dot.c*.23+f*.65);
+      ctx.fillStyle=f>.54?dot.ink:'#dfdfd8';
+      ctx.fillText(f>.61?dot.glyph:dot.cloud,mix(x0,tx,f)+turn,mix(y0,ty,f)-turn*.46);
     }
     ctx.globalAlpha=1;
-    if(q>0){
-      scene.classList.add('is-opening');
-      const x=centerX+208*ratio,y=centerY-49*ratio,r=mix(1,Math.hypot(w,h)*1.3,ease(q));
-      const mask=ctx.createRadialGradient(x,y,r*.73,x,y,r);
-      mask.addColorStop(0,'#000');mask.addColorStop(1,'#0000');
-      ctx.globalCompositeOperation='destination-out';ctx.fillStyle=mask;ctx.fillRect(0,0,w,h);
-      ctx.globalCompositeOperation='source-over';
-    }
-    if(q>=1) finish(); else frame=requestAnimationFrame(draw);
+    if(p<1)frame=requestAnimationFrame(draw);
   }
   function finish(){
     if(!active)return;
-    active=false;cancelAnimationFrame(frame);clearTimeout(deadline);
-    window.removeEventListener('resize',size);reduce.removeEventListener?.('change',finish);
+    active=false;cancelAnimationFrame(frame);clearTimeout(deadline);clearTimeout(settle);clearTimeout(fadeTimer);
+    window.removeEventListener('resize',resize);reduce.removeEventListener?.('change',finish);
+    document.removeEventListener('DOMContentLoaded',onReady);
     if(scene.open)scene.close();
     root.classList.remove('koi-playing');
+    scene.dataset.loaderMs=String(Math.round(performance.now()-t0));
+    performance.mark('koi-loader-finished');
   }
+  function reveal(){
+    if(!active||scene.classList.contains('is-opening'))return;
+    scene.classList.add('is-opening');
+    fadeTimer=setTimeout(finish,150);
+  }
+  function onReady(){
+    ready=true;
+    const wait=Math.max(0,minimum-(performance.now()-t0));
+    clearTimeout(settle);settle=setTimeout(reveal,wait);
+  }
+  function resize(){size();cancelAnimationFrame(frame);last=-Infinity;draw(performance.now());}
   try{scene.showModal();size();}catch{if(scene.open)scene.close();return;}
   root.classList.add('koi-playing');
-  try{sessionStorage.setItem('ascii-koi-seen','1');}catch{}
   skip.addEventListener('click',finish);
   scene.addEventListener('cancel',e=>{e.preventDefault();finish();});
-  window.addEventListener('resize',size);
+  window.addEventListener('resize',resize);
   reduce.addEventListener?.('change',finish);
-  t0=performance.now(); deadline=setTimeout(finish,release+dissolve+450);
+  t0=performance.now();performance.mark('koi-loader-start');
+  deadline=setTimeout(reveal,maximum);
+  if(ready)onReady();else document.addEventListener('DOMContentLoaded',onReady,{once:true});
   draw(t0);
 })();
