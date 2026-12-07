@@ -1,6 +1,5 @@
 (() => {
   'use strict';
-  if (new URLSearchParams(location.search).get('view') !== null) return;
   const svg=document.getElementById('activity-grid'), snapshot=window.REEF_SNAPSHOT;
   if(svg&&snapshot?.asOf){
     const end=new Date(snapshot.asOf+'T00:00:00Z'), day=86400000;
