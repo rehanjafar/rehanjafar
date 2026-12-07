@@ -71,3 +71,19 @@ repeating-linear-gradient(119deg,#1a1a1a00 0 3px,#d7e0d104 3px 4px) fixed,#191c1
 .school-link .link-icon{color:#d8b777;margin-right:.18em;vertical-align:-.13em}
 .activity-label>span:last-child{font-size:.78rem;color:var(--muted)}
 .activity-label .icon-link span{font-size:inherit;color:inherit}
+
+/* Keep both sets of links together without shrinking the rest of the page. */
+.home-links{flex-wrap:nowrap}
+.home-links>a{flex:none;white-space:nowrap}
+@media(max-width:740px){
+ .home-links{font-size:clamp(.77rem,3.5vw,.9rem);gap:clamp(.45rem,2.1vw,.9rem);padding-top:.62rem}
+ .home-links>a{min-height:44px}
+}
+
+/* Preserve navigation and let section links clear the pinned bar. */
+html.personal{scroll-padding-top:84px}
+.home-header{position:sticky;top:0;z-index:3;background:#1c2020}
+@media(max-width:740px){html.personal{scroll-padding-top:72px}}
+
+.home-mark img{display:block;width:34px;height:34px;border-radius:50%;object-fit:cover;outline:1px solid var(--line)}
+@media(max-width:740px){.home-mark img{width:30px;height:30px}}
