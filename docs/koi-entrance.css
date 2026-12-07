@@ -2,7 +2,7 @@
 .koi-entrance{position:fixed;inset:0;margin:0;padding:0;border:0;width:100vw;height:100dvh;max-width:none;max-height:none;overflow:hidden;background:transparent;color:#efeeeb}
 .koi-entrance::backdrop{background:transparent}
 .koi-entrance canvas{display:block;width:100%;height:100%}
-.koi-entrance button{position:absolute;right:max(1.25rem,env(safe-area-inset-right));bottom:max(1.5rem,env(safe-area-inset-bottom));min-height:44px;padding:.45rem .9rem;border:1px solid #c3d1d06b;border-radius:2rem;background:#111e27c9;color:inherit;font:500 .8rem system-ui,sans-serif;cursor:pointer}
+.koi-entrance button{position:absolute;right:max(1.25rem,env(safe-area-inset-right));bottom:max(1.5rem,env(safe-area-inset-bottom));min-height:44px;padding:.45rem .9rem;border:1px solid #e0dfda6b;border-radius:2rem;background:#2d2e2fda;color:inherit;font:500 .8rem system-ui,sans-serif;cursor:pointer}
 .koi-entrance button:focus-visible{outline:2px solid #efeeeb;outline-offset:3px}
 .koi-entrance.is-opening button{opacity:0;transition:opacity .25s}
 html.koi-playing,html.koi-playing body{overflow:hidden;overscroll-behavior:none}
