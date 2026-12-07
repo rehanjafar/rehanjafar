@@ -46,15 +46,21 @@
     pts.push({x:curve(.12)+side*18+Math.cos(a)*r,y:-91+Math.sin(a)*r,z:9+Math.cos(a)*2,t:.12,shade:.5,n,color:i%8===0?[245,235,210]:[31,28,23]});
   }
   const visiblePoints=pts.filter(p=>p.n>.34);
-  let playing=!reduce.matches,inView=true,frame=0,last=0,phase=.28,yaw=0,pitch=0,targetYaw=0,targetPitch=0;
+  let playing=!reduce.matches,inView=true,frame=0,last=0,phase=.28,drift=.28,yaw=0,pitch=0,targetYaw=0,targetPitch=0;
+  let aimUntil=-Infinity;
+  const aimHold=850;
   function paint(now){
     frame=0;const dt=last?Math.min(38,now-last):0;
-    if(playing&&inView&&!document.hidden)phase+=dt*.00068;
+    const holding=now<aimUntil;
+    if(playing&&inView&&!document.hidden){
+      phase+=dt*.00068;
+      if(!holding)drift+=dt*.00068;
+    }
     last=now;
-    const follow=1-Math.exp(-dt/48);
-    yaw+=(targetYaw-yaw)*follow;
-    pitch+=(targetPitch-pitch)*follow;
-    const a=Math.sin(phase)*.63+yaw, c=Math.cos(a),s=Math.sin(a);
+    const follow=1-Math.exp(-dt/(holding?33:460));
+    yaw+=((holding?targetYaw:0)-yaw)*follow;
+    pitch+=((holding?targetPitch:0)-pitch)*follow;
+    const a=Math.sin(drift)*.63+yaw, c=Math.cos(a),s=Math.sin(a);
     const pc=Math.cos(pitch),ps=Math.sin(pitch);
     ctx.clearRect(0,0,288,318);
     const rings=ctx.createRadialGradient(145,216,8,145,216,96);
@@ -76,25 +82,27 @@
   function step(now){if(now-last<31){frame=requestAnimationFrame(step);return;}paint(now);}
   function refresh(){if(frame)cancelAnimationFrame(frame);last=0;paint(performance.now());}
   canvas.hidden=false;document.getElementById('koi-fallback').hidden=true;toggle.hidden=false;
-  const resetAim=()=>{targetYaw=0;targetPitch=0;};
-  const center=()=>{resetAim();yaw=0;pitch=0;};
+  const releaseAim=()=>{if(aimUntil===Infinity)aimUntil=performance.now()+aimHold;};
+  const center=()=>{aimUntil=-Infinity;targetYaw=0;targetPitch=0;yaw=0;pitch=0;};
   const updateMotion=()=>{center();toggle.textContent=playing?'Pause':'Play';refresh();};
   toggle.addEventListener('click',()=>{playing=!playing;updateMotion();});
   function aim(e){
     if(!playing||reduce.matches||!e.isPrimary)return;
     const b=canvas.getBoundingClientRect();
     const axis=(value,start,length)=>Math.max(-1,Math.min(1,2*(value-start)/length-1));
-    targetYaw=axis(e.clientX,b.left,b.width)*.82;
-    targetPitch=axis(e.clientY,b.top,b.height)*.43;
+    if(!b.width||!b.height)return;
+    aimUntil=Infinity;
+    targetYaw=axis(e.clientX,b.left,b.width)*1.05;
+    targetPitch=axis(e.clientY,b.top,b.height)*.57;
   }
   canvas.addEventListener('pointerenter',aim);
   canvas.addEventListener('pointerdown',aim);
   canvas.addEventListener('pointermove',aim);
-  canvas.addEventListener('pointerleave',resetAim);
-  canvas.addEventListener('pointercancel',resetAim);
-  canvas.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')resetAim();});
+  canvas.addEventListener('pointerleave',releaseAim);
+  canvas.addEventListener('pointercancel',releaseAim);
+  canvas.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')releaseAim();});
   reduce.addEventListener?.('change',()=>{playing=!reduce.matches;updateMotion();});
-  document.addEventListener('visibilitychange',refresh);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAim();refresh();});
   if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{inView=e.isIntersecting;refresh();}).observe(canvas);
   toggle.textContent=playing?'Pause':'Play';refresh();
   }
