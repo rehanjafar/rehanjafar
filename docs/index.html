@@ -8,32 +8,32 @@
 <title>Rehan Jafar · Projects &amp; experiments</title>
 <link rel="icon" href="folio-media/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="atlas.css"><link rel="stylesheet" href="personal.css"><link rel="stylesheet" href="koi-entrance.css">
-<script src="commits/snapshot.js" defer></script><script src="personal.js" defer></script><script src="koi-entrance.js" defer></script>
+<script src="commits/snapshot.js" defer></script><script src="personal.js" defer></script><script src="koi-entrance.js" defer></script><script src="folio-pond.js" defer></script>
 </head>
 <body id="top">
 <dialog class="koi-entrance" aria-label="Portfolio introduction"><canvas aria-hidden="true"></canvas><button type="button" autofocus>Skip intro</button></dialog>
 <a class="skip" href="#main">Skip to content</a>
 <header class="home-header">
 <a href="./" class="home-mark" aria-label="Rehan Jafar, home">rj<span>.</span></a>
-<nav aria-label="Main navigation"><a href="#work">Projects</a><a href="#lab">Playground</a><a href="#about">Contact</a></nav>
+<nav aria-label="Main navigation"><a href="#work">Projects</a><a href="#lab">Demos</a><a href="#about">Contact</a></nav>
 <a href="mailto:rjafar@uwaterloo.ca" class="header-contact">Email</a>
 </header>
 <main id="main">
 <section class="personal-home" aria-labelledby="personal-name">
 <div class="personal-intro">
 <h1 id="personal-name">Rehan Jafar</h1>
-<p>I study computer science at the <a href="https://uwaterloo.ca/">University of Waterloo</a>. I’ve built a <a href="work/waterloo-safari-reader/">Safari extension for LEARN</a>, a <a href="work/pedot-multiphysics/">simulator for polymer growth</a>, and <a href="work/after-the-rain/">the koi on this page</a>.</p>
-<nav class="home-links" aria-label="Find me"><a href="mailto:rjafar@uwaterloo.ca">Email</a><a href="https://github.com/rehanjafar">GitHub</a><a href="https://www.linkedin.com/in/rehan-jafar">LinkedIn</a><a href="https://x.com/rehanjfr">X</a></nav>
+<p>I study computer science at the <a href="https://uwaterloo.ca/">University of Waterloo</a>. Lately I’ve been working on a <a href="work/waterloo-safari-reader/">Safari extension for LEARN</a> that keeps the sign-in in Safari, and a <a href="work/pedot-multiphysics/">polymer growth simulator</a> that recalculates the electric field as the deposit grows.</p>
+<p>I’ve also been working on <a href="work/local-engineer/">Local Engineer</a>, a terminal tool that saves its proposed changes as a Git patch so I can read the diff before applying anything. The pond on this page is what I work on when I want to draw with code.</p>
+<nav class="home-links" aria-label="Find me"><a href="resume.pdf">Résumé</a><a href="mailto:rjafar@uwaterloo.ca">Email</a><a href="https://github.com/rehanjafar">GitHub</a><a href="https://www.linkedin.com/in/rehan-jafar">LinkedIn</a><a href="https://x.com/rehanjfr">X</a></nav>
 </div>
 <aside class="home-art" aria-label="GitHub activity and procedural koi">
 <a class="activity-link" href="commits/">
 <span class="activity-label"><span>GitHub activity</span><span id="activity-period">Commit Reef</span></span>
 <svg id="activity-grid" viewBox="0 0 317 41" role="img" aria-label="Recorded public commit activity" hidden></svg>
 </a>
-<figure class="koi-study">
-<canvas id="koi-study" width="288" height="318" aria-hidden="true" hidden></canvas>
-<img id="koi-fallback" src="images/pond-still.webp" alt="" width="950" height="480">
-<figcaption><a href="work/after-the-rain/">Koi study</a><button type="button" id="art-motion" hidden>Pause</button></figcaption>
+<figure class="pond home-pond" data-pond aria-labelledby="pond-title">
+<div class="home-water"><canvas aria-hidden="true" hidden></canvas></div>
+<figcaption><span id="pond-title">After the Rain</span><span class="pond-controls"><button type="button" data-drop hidden>Make a ripple</button><button type="button" data-motion hidden>Pause</button></span></figcaption>
 </figure>
 </aside>
 </section>
@@ -41,7 +41,6 @@
 <h2 id="work-heading">Projects</h2>
 <ul class="project-index">
 <li><div><h3><a href="work/waterloo-safari-reader/">Waterloo Safari Reader</a></h3><p>Reads course information from LEARN without taking your sign-in out of Safari.</p></div><div class="project-source"><span>Browser extension</span><a href="https://github.com/rehanjafar/waterloo-safari-mcp" aria-label="Waterloo Safari Reader source on GitHub">GitHub</a></div></li>
-<li><div><h3><a href="work/toggle/">Toggle</a></h3><p>A browser app for habits, focus sessions, tasks, and a photo journal.</p></div><div class="project-source"><span>Web app</span><a href="https://github.com/rehanjafar/toggle-app" aria-label="Toggle source on GitHub">GitHub</a></div></li>
 <li><div><h3><a href="work/wasp-workspaces/">Wasp Workspaces</a></h3><p>Adds team workspaces and checks permissions again when a background job runs.</p></div><div class="project-source"><span>Reference app</span><a href="https://github.com/rehanjafar/multi-tenancy-privileged-wasp" aria-label="Wasp Workspaces source on GitHub">GitHub</a></div></li>
 <li><div><h3><a href="work/pedot-multiphysics/">PEDOT Multiphysics</a></h3><p>Models how a growing polymer deposit changes the electric field. The model isn’t calibrated against lab measurements yet.</p></div><div class="project-source"><span>Research software</span><a href="https://github.com/rehanjafar/pedot-multiphysics" aria-label="PEDOT Multiphysics source on GitHub">GitHub</a></div></li>
 <li><div><h3><a href="https://github.com/rehanjafar/motion-injection/releases/tag/v0.3.1">Ghost Transit</a></h3><p>A Mac app for testing simulated trips, with route planning, stop waits, and scheduled departures. Built on the open-source Ghost project.</p></div><div class="project-source"><span>macOS release</span><a href="https://github.com/rehanjafar/motion-injection" aria-label="Ghost Transit source on GitHub">GitHub</a></div></li>
@@ -49,12 +48,7 @@
 </ul>
 </section>
 <section class="section" id="lab" aria-labelledby="lab-heading">
-<h2 id="lab-heading">Playground</h2>
-<div class="cards lab">
-<article class="project"><img src="images/pond-still.webp" alt="ASCII koi beneath ripples in a moonlit pond" width="950" height="480" loading="lazy"><div><h3><a href="work/after-the-rain/">After the Rain</a></h3><p>Six ASCII koi in a pond I drew in code.</p><a href="https://github.com/rehanjafar/rehanjafar/tree/main/pond">GitHub</a></div></article>
-<article class="project"><img src="folio-media/relief-poster.webp" alt="Green columns representing GitHub activity" width="750" height="364" loading="lazy"><div><h3><a href="work/reef-relief/">Reef Relief</a></h3><p>A 3D version of my GitHub contribution grid.</p><a href="https://github.com/rehanjafar/rehanjafar/tree/main/docs/commits">GitHub</a></div></article>
-</div>
-<h3 class="demos-heading">Demos</h3>
+<h2 id="lab-heading">Demos</h2>
 <ul class="project-index">
 <li><div><h3><a href="work/iris/">Iris</a></h3><p>A Figma plugin demo that builds editable pages from templates.</p></div><div class="project-source"><span>Team project</span><a href="https://github.com/Festyve/iris" aria-label="Iris source on GitHub">GitHub</a></div></li>
 <li><div><h3><a href="work/access-relay/">Access Relay</a></h3><p>A rehearsal for reporting a blocked route and publishing new directions after someone checks them.</p></div><div class="project-source"><span>Local demo</span><a href="https://github.com/rehanjafar/access-relay" aria-label="Access Relay source on GitHub">GitHub</a></div></li>
