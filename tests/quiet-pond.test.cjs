@@ -60,26 +60,31 @@ test('system reduced motion stops the animation or keeps it from starting',()=>{
   s.motion.matches=false;s.listeners.motion();assert.equal(s.canvas.hidden,false);
   s.motion.matches=true;s.listeners.motion();assert.equal(s.canvas.hidden,true);assert.equal(s.raf.size,0);
 });
-test('starts outside, enters from an edge and keeps moving forward independently',()=>{
+test('enters offscreen, picks distinct headings and exits without resetting on screen',()=>{
   const s=scene({text:false});
   s.listeners.load();s.advance(8000);s.frames(1);
   const f=s.fleet[0][0];
-  const axis=f.sideways?'x':'y', span=f.sideways?1000:700;
-  assert(f[axis]<0||f[axis]>span);
-  s.frames(190);
-  const first=s.fleet.map(agents=>agents.find(a=>a.phase===f.phase));
-  assert(first.some(a=>a[axis]>0&&a[axis]<span));
-  for(let i=1;i<first.length;i++)assert((first[i][axis]-first[i-1][axis])*f.sign>=0);
+  assert(f.x<0||f.x>1000||f.y<0||f.y>700);
+  s.frames(1620);
+  const trace=s.fleet.map(agents=>agents.find(a=>a.phase===f.phase)).filter(Boolean);
+  const open=trace.filter(a=>a.mode==='wander');
+  assert(open.length>60);
+  assert(new Set(open.map(a=>a.target)).size>=3);
+  const angleBins=new Set(open.map(a=>Math.round(a.angle*2)));
+  assert(angleBins.size>=4);
+  const end=trace.at(-1);
+  assert(end.mode==='exit');
+  assert(end.x<0||end.x>1000||end.y<0||end.y>700);
   assert(s.fleet.some(agents=>agents.length>1));
   assert(s.wavelets>0);
 });
-test('a nearby pointer deflects a fish without reversing its crossing',()=>{
+test('nearby pointer produces an actual change of swimming direction',()=>{
   const a=scene({text:false}), b=scene({text:false});
-  for(const s of [a,b]){s.listeners.load();s.advance(8000);s.frames(55);}
+  for(const s of [a,b]){s.listeners.load();s.advance(8000);s.frames(80);}
   const p=b.fleet.at(-1)[0];
-  b.listeners.pointermove({pointerType:'mouse',clientX:p.x+12,clientY:p.y+12});
-  a.frames(44);b.frames(44);
-  const q=b.fleet.at(-1)[0],r=a.fleet.at(-1)[0], axis=p.sideways?'x':'y';
-  assert(Math.hypot(q.x-r.x,q.y-r.y)>5);
-  assert((q[axis]-p[axis])*p.sign>0);
+  b.listeners.pointermove({pointerType:'mouse',clientX:p.x+18,clientY:p.y+18});
+  a.frames(55);b.frames(55);
+  const q=b.fleet.at(-1)[0],r=a.fleet.at(-1)[0];
+  assert(Math.hypot(q.x-r.x,q.y-r.y)>6);
+  assert(Math.abs(Math.sin(q.angle-r.angle))>.15);
 });
