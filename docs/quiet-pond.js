@@ -75,6 +75,9 @@
   const margin=32;
   const slotCount=()=>width<620 ? 3 : 5;
   const wrapAngle=a=>Math.atan2(Math.sin(a),Math.cos(a));
+  const mix=(a,b,t)=>a+(b-a)*t;
+  const signal=(i,seed)=>{const n=Math.sin(i*127.1+seed*311.7)*43758.5453;return (n-Math.floor(n))*2-1;};
+  function eddy(t,seed){const i=Math.floor(t),u=t-i;return mix(signal(i,seed),signal(i+1,seed),smooth(u));}
   const entered=f=>f.x>=0&&f.x<=width&&f.y>=0&&f.y<=height;
 
   function spawn() {
@@ -96,36 +99,12 @@
     const x=horizontal?outer:lane*cross,y=horizontal?lane*cross:outer;
     const target={x:horizontal?inner:aim,y:horizontal?aim:inner};
     const phase=rand()*tau;
+    const angle=Math.atan2(target.y-y,target.x-x);
     fish.push({x,y,ink,spots,side,phase,target,mode:'enter',born:elapsed,trail:[],trailAt:0,
-      angle:Math.atan2(target.y-y,target.x-x),turnRate:0,
-      size:(width<620?.33:.47)+rand()*.13,speed:30+rand()*13,
-      cruise:31+rand()*14,retargetAt:Infinity,departAt:elapsed+19+rand()*24,
-      rhythm:.28+rand()*.31,steerSign:rand()<.5?-1:1});
-  }
-  function chooseTurn(f) {
-    let best=-Infinity, choice;
-    const maxStep=Math.min(265,Math.max(132,Math.min(width,height)*.57));
-    for(let i=0;i<16;i++){
-      // Sample genuinely different headings, with occasional wide turns.
-      const a=f.angle+(rand()*2-1)*(i<10?1.43:2.63);
-      const reach=maxStep*(.56+rand()*.44);
-      const x=clamp(f.x+Math.cos(a)*reach,27,width-27);
-      const y=clamp(f.y+Math.sin(a)*reach,27,height-27);
-      const distance=Math.hypot(x-f.x,y-f.y);
-      if(distance<54)continue;
-      let novelty=100;
-      for(const p of f.trail)novelty=Math.min(novelty,Math.hypot(p.x-x,p.y-y));
-      const gap=Math.min(95,nearest(x,y).gap);
-      const mid=Math.min(55,nearest((f.x+x)*.5,(f.y+y)*.5).gap);
-      const mouse=pointer?Math.max(0,160-Math.hypot(x-pointer.x,y-pointer.y)):0;
-      const turn=wrapAngle(Math.atan2(y-f.y,x-f.x)-f.angle);
-      const score=.63*novelty+.45*gap+.22*mid-mouse*.9-12*Math.abs(turn)
-        +f.steerSign*turn*7+rand()*34;
-      if(score>best){best=score;choice={x,y};}
-    }
-    f.target=choice??{x:width*.5,y:height*.5};
-    f.retargetAt=elapsed+2.6+rand()*4.2;
-    f.steerSign=rand()<.5?-1:1;
+      angle,turnRate:0,turnMemory:0,effort:.38+rand()*.45,stroke:phase,
+      vx:Math.cos(angle)*28,vy:Math.sin(angle)*28,size:(width<620?.33:.47)+rand()*.13,
+      speed:28,cruise:31+rand()*15,kickAt:elapsed+1.1+rand(),departAt:elapsed+24+rand()*29,
+      seed:1+rand()*99,steerSign:rand()<.5?-1:1});
   }
   function chooseExit(f) {
     const options=[{x:-margin-12,y:f.y},{x:width+margin+12,y:f.y},
@@ -140,50 +119,87 @@
     f.mode='exit';
   }
   function swim(f,dt) {
-    const distance=Math.hypot(f.target.x-f.x,f.target.y-f.y);
-    if(f.mode==='enter'&&entered(f)&&distance<37){
-      f.mode='wander';chooseTurn(f);
-    } else if(f.mode==='wander'){
-      if(elapsed>=f.departAt)chooseExit(f);
-      else if(distance<34||elapsed>=f.retargetAt)chooseTurn(f);
-    }
-    if(f.mode==='wander'&&elapsed>=f.trailAt){
-      f.trail.push({x:f.x,y:f.y});if(f.trail.length>9)f.trail.shift();
-      f.trailAt=elapsed+1.22;
-    }
-    const tx=f.target.x-f.x,ty=f.target.y-f.y, norm=Math.hypot(tx,ty)||1;
-    let ax=tx/norm,ay=ty/norm,caution=0;
+    const tx=f.target.x-f.x,ty=f.target.y-f.y;
+    if(f.mode==='enter'&&((entered(f)&&Math.hypot(tx,ty)<40)||elapsed-f.born>9)){
+      f.mode='wander';f.kickAt=elapsed+.4+rand()*.8;
+    } else if(f.mode==='wander'&&elapsed>=f.departAt)chooseExit(f);
+
+    const hx=Math.cos(f.angle),hy=Math.sin(f.angle);
+    let fx=0,fy=0,alarm=0,boundary=0;
     if(f.mode==='wander'){
-      // Boundaries push gently rather than bouncing fish off an invisible wall.
-      const edge=48;
-      ax+=(Math.max(0,edge-f.x)-Math.max(0,edge-width+f.x))*.025;
-      ay+=(Math.max(0,edge-f.y)-Math.max(0,edge-height+f.y))*.025;
+      if(elapsed>=f.trailAt){
+        f.trail.push({x:f.x,y:f.y,time:elapsed});if(f.trail.length>17)f.trail.shift();
+        f.trailAt=elapsed+.62;
+      }
+      // Water motion varies across the scene and between fish, not along a timed path.
+      fx=.20*eddy(f.y*.011+elapsed*.13,f.seed+11);
+      fy=.20*eddy(f.x*.010-elapsed*.11,f.seed+29);
+      const reefReach=74;
+      const ex=(Math.max(0,reefReach-f.x)-Math.max(0,reefReach-width+f.x))/reefReach;
+      const ey=(Math.max(0,reefReach-f.y)-Math.max(0,reefReach-height+f.y))/reefReach;
+      fx+=ex*1.5;fy+=ey*1.5;
+      const severity=clamp(Math.hypot(ex,ey),0,1);
+      if(severity>.25){
+        const inward=wrapAngle(Math.atan2(ey,ex)-f.angle);
+        boundary=(Math.abs(inward)>3.02?f.steerSign*3.02:inward)*severity**2*1.5;
+      }
+      const open=nearest(f.x+hx*38,f.y+hy*38);
+      const repel=.48*smooth((62-open.gap)/62);
+      fx+=open.dx*repel;fy+=open.dy*repel;
+      for(const p of f.trail){
+        if(elapsed-p.time<2.35)continue;
+        const dx=f.x-p.x,dy=f.y-p.y,d=Math.hypot(dx,dy);
+        if(d<65&&d>1){
+          const strength=(1-d/65)*.32;
+          fx+=dx/d*strength;fy+=dy/d*strength;
+        }
+      }
+    } else {
+      const norm=Math.hypot(tx,ty)||1;
+      fx=tx/norm;fy=ty/norm;
     }
-    if(pointer) {
+
+    if(pointer){
       const dx=f.x-pointer.x,dy=f.y-pointer.y,d=Math.hypot(dx,dy);
-      if(d<139){
-        caution=1-d/139;
-        const away=d?Math.atan2(dy,dx):f.angle+f.steerSign*Math.PI*.5;
-        ax+=Math.cos(away)*caution*3.1;ay+=Math.sin(away)*caution*3.1;
+      alarm=smooth((149-d)/149);
+      if(alarm){
+        const n=d>1?d:1;
+        const shy=f.steerSign*alarm*.44;
+        fx+=dx/n*alarm*2.65-dy/n*shy;fy+=dy/n*alarm*2.65+dx/n*shy;
       }
     }
     for(const other of fish){
       if(other===f)continue;
       const dx=f.x-other.x,dy=f.y-other.y,d=Math.hypot(dx,dy);
-      if(d>0&&d<53){ax+=dx/d*(1-d/53)*1.1;ay+=dy/d*(1-d/53)*1.1;}
+      if(d>0&&d<57){fx+=dx/d*(1-d/57);fy+=dy/d*(1-d/57);}
     }
-    const turn=wrapAngle(Math.atan2(ay,ax)-f.angle);
-    const targetTurn=clamp(turn*1.85,-1.85,1.85);
-    f.turnRate+=(targetTurn-f.turnRate)*(1-Math.exp(-dt*4.8));
+    if(elapsed>=f.kickAt){
+      f.effort=Math.min(1.1,f.effort+.42+rand()*.59);
+      f.kickAt=elapsed+.85+rand()*2.15;
+      if(rand()<.25)f.kickAt+=.65+rand()*1.2;
+    }
+    if(alarm>.34)f.effort=Math.max(f.effort,.57+alarm*.42);
+    f.effort*=Math.exp(-dt*1.72);
+
+    const steering=f.mode==='wander' ? 1.23*(hx*fy-hy*fx) :
+      wrapAngle(Math.atan2(fy,fx)-f.angle)*1.64;
+    const ripple=f.mode==='wander'?eddy(elapsed*.55,f.seed)*.91+eddy(elapsed*1.0,f.seed+53)*.44:0;
+    f.turnMemory+=(f.turnRate-f.turnMemory)*(1-Math.exp(-dt*.24));
+    const desiredTurn=clamp(steering+boundary+ripple-f.turnMemory*.45,-1.95,1.95);
+    f.turnRate+=(desiredTurn-f.turnRate)*(1-Math.exp(-dt*(2.7+f.effort*2.7)));
     f.angle=wrapAngle(f.angle+f.turnRate*dt);
-    const glide=.99+.22*Math.sin(elapsed*f.rhythm+f.phase);
-    const desiredSpeed=f.cruise*glide*(1-.27*Math.min(1,Math.abs(turn))-.20*caution);
-    f.speed+=(desiredSpeed-f.speed)*(1-Math.exp(-dt*1.5));
-    f.x+=Math.cos(f.angle)*f.speed*dt;
-    f.y+=Math.sin(f.angle)*f.speed*dt;
-    if(f.mode==='enter'&&elapsed-f.born>10){f.mode='wander';chooseTurn(f);}
+    const coursePenalty=1-.26*Math.min(1,Math.abs(f.turnRate));
+    const thrust=(f.cruise*.64+f.effort*34+(f.mode==='wander'?0:8))*coursePenalty;
+    f.speed+=(thrust-f.speed)*(1-Math.exp(-dt*1.65));
+    f.stroke=wrapAngle(f.stroke+dt*(3.1+f.speed*.071+f.effort*2.5));
+
+    // Inertia lets the body drift through a bend instead of pivoting rigidly.
+    const drag=1-Math.exp(-dt*(3.7+f.effort*2.4));
+    f.vx+=(Math.cos(f.angle)*f.speed+fx*2.5-f.vx)*drag;
+    f.vy+=(Math.sin(f.angle)*f.speed+fy*2.5-f.vy)*drag;
+    f.x+=f.vx*dt;f.y+=f.vy*dt;
     if(f.mode==='exit')return f.x>=-margin&&f.x<=width+margin&&f.y>=-margin&&f.y<=height+margin;
-    return elapsed-f.born<64; // Defensive upper bound; normal exits swim out of frame.
+    return elapsed-f.born<86&&f.x>=-margin*2&&f.x<=width+margin*2&&f.y>=-margin*2&&f.y<=height+margin*2;
   }
   function drawFish(f, fade) {
     // Articulated tail, clipped markings, and fins adapted from the pond study.
