@@ -7,7 +7,7 @@
   const ctx = canvas.getContext('2d');
   if (!ctx || typeof Path2D !== 'function') return;
   const root = document.documentElement;
-  const assemble = 580, minimum = 700, maximum = 1400;
+  const duration = 3000, assemble = 2350, fade = 150;
   const clamp = x => Math.max(0, Math.min(1, x));
   const ease = x => x*x*(3-2*x);
   const mix = (a,b,x) => a+(b-a)*x;
@@ -40,7 +40,7 @@
   }
   const field=document.createElement('canvas'), bg=field.getContext('2d');
   if(!bg)return;
-  let w,h,dpr,frame=0,deadline,settle,fadeTimer,t0,last=-Infinity,active=true,ready=document.readyState!=='loading';
+  let w,h,dpr,frame=0,deadline,fadeTimer,t0,last=-Infinity,active=true;
   function size(){
     const box=canvas.getBoundingClientRect();
     w=Math.max(1,box.width);h=Math.max(1,box.height);dpr=Math.min(devicePixelRatio||1,1.75);
@@ -83,9 +83,8 @@
   }
   function finish(){
     if(!active)return;
-    active=false;cancelAnimationFrame(frame);clearTimeout(deadline);clearTimeout(settle);clearTimeout(fadeTimer);
+    active=false;cancelAnimationFrame(frame);clearTimeout(deadline);clearTimeout(fadeTimer);
     window.removeEventListener('resize',resize);reduce.removeEventListener?.('change',finish);
-    document.removeEventListener('DOMContentLoaded',onReady);
     if(scene.open)scene.close();
     root.classList.remove('koi-playing');
     scene.dataset.loaderMs=String(Math.round(performance.now()-t0));
@@ -94,12 +93,7 @@
   function reveal(){
     if(!active||scene.classList.contains('is-opening'))return;
     scene.classList.add('is-opening');
-    fadeTimer=setTimeout(finish,150);
-  }
-  function onReady(){
-    ready=true;
-    const wait=Math.max(0,minimum-(performance.now()-t0));
-    clearTimeout(settle);settle=setTimeout(reveal,wait);
+    fadeTimer=setTimeout(finish,Math.max(0,duration-(performance.now()-t0)));
   }
   function resize(){size();cancelAnimationFrame(frame);last=-Infinity;draw(performance.now());}
   try{scene.showModal();size();}catch{if(scene.open)scene.close();return;}
@@ -109,7 +103,6 @@
   window.addEventListener('resize',resize);
   reduce.addEventListener?.('change',finish);
   t0=performance.now();performance.mark('koi-loader-start');
-  deadline=setTimeout(reveal,maximum);
-  if(ready)onReady();else document.addEventListener('DOMContentLoaded',onReady,{once:true});
+  deadline=setTimeout(reveal,duration-fade);
   draw(t0);
 })();
