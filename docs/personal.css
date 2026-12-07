@@ -87,3 +87,7 @@ html.personal{scroll-padding-top:84px}
 
 .home-mark img{display:block;width:34px;height:34px;border-radius:50%;object-fit:cover;outline:1px solid var(--line)}
 @media(max-width:740px){.home-mark img{width:30px;height:30px}}
+
+/* Grabbing the artwork owns the gesture; the rest of the page still scrolls. */
+.koi-study canvas.can-grab{cursor:grab;touch-action:none}
+.koi-study canvas.is-dragging{cursor:grabbing}
