@@ -18,7 +18,7 @@
   const protectedArt = '.home-header, .activity-link, .koi-study, .skip';
   let width = 0, height = 0, scale = 1, fish = [], drops = [], guards = [];
   let pointer = null, frame = 0, last = 0, elapsed = 0, dropAt = 0;
-  let spawnAt=0,fishSerial=0;
+  let spawnAt=0,fishSerial=0,wakes=[];
   let dirty = true, ready = false, paused = false, timer;
 
   function syncSize() {
@@ -26,7 +26,8 @@
     const d = Math.min(1.5, window.devicePixelRatio || 1);
     if (width === w && height === h && scale === d) return;
     const sx = width ? w / width : 1, sy = height ? h / height : 1;
-    for (const f of fish) { f.x *= sx; f.y *= sy; }
+    for (const f of fish) { f.x *= sx; f.y *= sy; f.wakeAnchor=null; }
+    wakes=[];
     width = w; height = h; scale = d;
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
@@ -168,6 +169,41 @@
     ctx.fillStyle='#212526';ctx.fillRect(18,-3,1.9,1.9);ctx.fillRect(18,3,1.9,1.9);
     ctx.restore();
   }
+  function leaveWake(f) {
+    const last=f.wakeAnchor, lim=10+f.size*4;
+    if(last&&Math.hypot(last.x-f.x,last.y-f.y)<lim)return;
+    f.wakeAnchor={x:f.x,y:f.y};
+    const stern=f.size*20;
+    const x=f.x-Math.cos(f.angle)*stern,y=f.y-Math.sin(f.angle)*stern;
+    if(x < -25 || x > width+25 || y < -25 || y > height+25 ||
+       nearest(x,y).gap<10 || (pointer && Math.hypot(pointer.x-x,pointer.y-y)<62))return;
+    wakes.push({x,y,angle:f.angle,size:f.size,born:elapsed,sway:Math.sin(elapsed*4+f.phase)});
+    if(wakes.length>46)wakes.shift();
+  }
+  function drawWakes(fade) {
+    wakes=wakes.filter(w=>elapsed-w.born<2.1);
+    for(const w of wakes) {
+      const age=elapsed-w.born,p=age/2.1;
+      const rx=(3+age*9)*w.size,ry=(7+age*19)*w.size;
+      const x=w.x-Math.cos(w.angle)*age*2,y=w.y-Math.sin(w.angle)*age*2;
+      const clear=smooth((nearest(x,y).gap-Math.max(rx,ry))/29);
+      const avoid=pointer?smooth((Math.hypot(pointer.x-x,pointer.y-y)-25)/69):1;
+      const alpha=.34*fade*clear*avoid*smooth(age/.23)*(1-p)**1.45;
+      if(alpha<.006)continue;
+      ctx.save();ctx.translate(x,y);ctx.rotate(w.angle+w.sway*.065);
+      ctx.lineWidth=.85;
+      for(const side of [-1,1]){
+        ctx.globalAlpha=alpha*(side===1?.82:1);
+        ctx.strokeStyle=side===1?'#b6d0c5':'#91b1ae';
+        ctx.beginPath();
+        // Two short arcs open out from the tail, rather than a stamped ring.
+        if(side<0)ctx.ellipse(0,0,rx,ry,0,Math.PI+.26,Math.PI+1.1+p*.33);
+        else ctx.ellipse(0,0,rx,ry,0,Math.PI-1.1-p*.33,Math.PI-.26);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
   function rain(fade) {
     if (elapsed >= dropAt) {
       dropAt = elapsed + .56 + rand()*.83;
@@ -203,6 +239,8 @@
       spawnAt=elapsed+1.4+rand()*1.7;
     }
     fish=fish.filter(f=>swim(f,dt));
+    for(const f of fish)leaveWake(f);
+    drawWakes(fade);
     for(const f of fish)drawFish(f,fade);
     // Hard erase behind protected content even if a fish crosses during scroll.
     ctx.globalCompositeOperation='destination-out';
