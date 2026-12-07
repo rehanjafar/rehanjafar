@@ -65,3 +65,9 @@ repeating-linear-gradient(119deg,#1a1a1a00 0 3px,#d7e0d104 3px 4px) fixed,#191c1
  .project-source{display:flex;justify-content:space-between;text-align:left}
  .personal .about .home-links{justify-content:flex-start}
 }
+.icon-defs{position:absolute;overflow:hidden;pointer-events:none}
+.icon-link{display:inline-flex;align-items:center;gap:.34em}
+.link-icon{display:inline-block;flex:none;width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;color:#bbc2b7}
+.school-link .link-icon{color:#d8b777;margin-right:.18em;vertical-align:-.13em}
+.activity-label>span:last-child{font-size:.78rem;color:var(--muted)}
+.activity-label .icon-link span{font-size:inherit;color:inherit}
