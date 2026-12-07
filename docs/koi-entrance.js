@@ -7,7 +7,7 @@
   const ctx = canvas.getContext('2d');
   if (!ctx || typeof Path2D !== 'function') return;
   const root = document.documentElement;
-  const duration = 3000, assemble = 2350, fade = 150;
+  const duration = 2000, assemble = 1520, fade = 150;
   const clamp = x => Math.max(0, Math.min(1, x));
   const ease = x => x*x*(3-2*x);
   const mix = (a,b,x) => a+(b-a)*x;

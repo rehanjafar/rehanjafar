@@ -8,7 +8,7 @@
 <title>Rehan Jafar · Projects &amp; experiments</title>
 <link rel="icon" href="folio-media/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="atlas.css"><link rel="stylesheet" href="personal.css?v=2"><link rel="stylesheet" href="koi-entrance.css">
-<script src="commits/snapshot.js" defer></script><script src="personal.js?v=2" defer></script>
+<script src="commits/snapshot.js" defer></script><script src="personal.js?v=3" defer></script>
 </head>
 <body id="top">
 <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" focusable="false">
@@ -20,7 +20,7 @@
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M4 4h4l12 16h-4zM5 20l6-7m2-2 6-7"/></symbol>
 </svg>
 <dialog class="koi-entrance" aria-label="Portfolio introduction"><canvas aria-hidden="true"></canvas><button type="button" autofocus>Skip intro</button></dialog>
-<script src="koi-entrance.js?v=2" async></script>
+<script src="koi-entrance.js?v=3" async></script>
 <a class="skip" href="#main">Skip to content</a>
 <header class="home-header">
 <a href="./" class="home-mark" aria-label="Rehan Jafar, home"><img src="https://avatars.githubusercontent.com/u/242868412?v=4" width="34" height="34" alt=""></a>
@@ -50,19 +50,19 @@
 <section class="section" id="work" aria-labelledby="work-heading">
 <h2 id="work-heading">Projects</h2>
 <ul class="project-index">
-<li><div><h3><a href="work/waterloo-safari-reader/">Waterloo Safari Reader</a></h3><p>Reads course information from LEARN without taking your sign-in out of Safari.</p></div><div class="project-source"><span>Browser extension</span><a href="https://github.com/rehanjafar/waterloo-safari-mcp" aria-label="Waterloo Safari Reader source on GitHub">GitHub</a></div></li>
-<li><div><h3><a href="work/wasp-workspaces/">Wasp Workspaces</a></h3><p>Adds team workspaces and checks permissions again when a background job runs.</p></div><div class="project-source"><span>Reference app</span><a href="https://github.com/rehanjafar/multi-tenancy-privileged-wasp" aria-label="Wasp Workspaces source on GitHub">GitHub</a></div></li>
-<li><div><h3><a href="work/pedot-multiphysics/">PEDOT Multiphysics</a></h3><p>Models how a growing polymer deposit changes the electric field. The model isn’t calibrated against lab measurements yet.</p></div><div class="project-source"><span>Research software</span><a href="https://github.com/rehanjafar/pedot-multiphysics" aria-label="PEDOT Multiphysics source on GitHub">GitHub</a></div></li>
-<li><div><h3><a href="https://github.com/rehanjafar/motion-injection/releases/tag/v0.3.1">Ghost Transit</a></h3><p>A Mac app for testing simulated trips, with route planning, stop waits, and scheduled departures. Built on the open-source Ghost project.</p></div><div class="project-source"><span>macOS release</span><a href="https://github.com/rehanjafar/motion-injection" aria-label="Ghost Transit source on GitHub">GitHub</a></div></li>
-<li><div><h3><a href="work/local-engineer/">Local Engineer</a></h3><p>Runs maintenance jobs against a Git snapshot and saves the proposed changes as a patch. It doesn’t edit your working tree.</p></div><div class="project-source"><span>Experimental CLI</span><a href="https://github.com/rehanjafar/local-engineer" aria-label="Local Engineer source on GitHub">GitHub</a></div></li>
+<li><div><h3><a href="work/waterloo-safari-reader/">Waterloo Safari Reader</a></h3><p>Pulls assignment dates and announcements from a signed-in Safari tab. A local Python broker gets only the requested course fields, never the browser’s session cookies.</p></div><div class="project-source"><span>Browser extension</span><a href="https://github.com/rehanjafar/waterloo-safari-mcp" aria-label="Waterloo Safari Reader source on GitHub">GitHub</a></div></li>
+<li><div><h3><a href="work/wasp-workspaces/">Wasp Workspaces</a></h3><p>Adds shared workspaces to a Wasp starter without losing existing project history. The job queue checks membership before reading task data and again before it publishes a result.</p></div><div class="project-source"><span>Reference app</span><a href="https://github.com/rehanjafar/multi-tenancy-privileged-wasp" aria-label="Wasp Workspaces source on GitHub">GitHub</a></div></li>
+<li><div><h3><a href="work/pedot-multiphysics/">PEDOT Multiphysics</a></h3><p>Simulates polymer branching between electrodes and recalculates the electric field as the deposit grows. Seeded runs track when a conducting bridge forms. The model is not calibrated against lab measurements.</p></div><div class="project-source"><span>Research software</span><a href="https://github.com/rehanjafar/pedot-multiphysics" aria-label="PEDOT Multiphysics source on GitHub">GitHub</a></div></li>
+<li><div><h3><a href="https://github.com/rehanjafar/motion-injection/releases/tag/v0.3.1">Ghost Transit</a></h3><p>A macOS tool for rehearsing trips without leaving your desk. Queue routes, add stop durations, and schedule departures to test a whole itinerary. It builds on the open-source Ghost project.</p></div><div class="project-source"><span>macOS release</span><a href="https://github.com/rehanjafar/motion-injection" aria-label="Ghost Transit source on GitHub">GitHub</a></div></li>
+<li><div><h3><a href="work/local-engineer/">Local Engineer</a></h3><p>Queues inspection and maintenance jobs against committed Git snapshots. An Ollama worker runs in a disposable checkout, and you get a patch to review instead of changes to your working tree.</p></div><div class="project-source"><span>Experimental CLI</span><a href="https://github.com/rehanjafar/local-engineer" aria-label="Local Engineer source on GitHub">GitHub</a></div></li>
 </ul>
 </section>
 <section class="section" id="lab" aria-labelledby="lab-heading">
 <h2 id="lab-heading">Demos</h2>
 <ul class="project-index">
-<li><div><h3><a href="work/iris/">Iris</a></h3><p>A Figma plugin demo that builds editable pages from templates.</p></div><div class="project-source"><span>Team project</span><a href="https://github.com/Festyve/iris" aria-label="Iris source on GitHub">GitHub</a></div></li>
-<li><div><h3><a href="work/access-relay/">Access Relay</a></h3><p>A rehearsal for reporting a blocked route and publishing new directions after someone checks them.</p></div><div class="project-source"><span>Local demo</span><a href="https://github.com/rehanjafar/access-relay" aria-label="Access Relay source on GitHub">GitHub</a></div></li>
-<li><div><h3><a href="work/window-test/">Window Test</a></h3><p>Compares two versions of a notice against the same questions. The sample uses fixed answers, not human participants.</p></div><div class="project-source"><span>Local demo</span><a href="https://github.com/rehanjafar/window-test" aria-label="Window Test source on GitHub">GitHub</a></div></li>
+<li><div><h3><a href="work/iris/">Iris</a></h3><p>A team-built Figma prototype that shows cursors assembling a multi-page template. The demo leaves editable layers behind so you can continue the design in Figma.</p></div><div class="project-source"><span>Team project</span><a href="https://github.com/Festyve/iris" aria-label="Iris source on GitHub">GitHub</a></div></li>
+<li><div><h3><a href="work/access-relay/">Access Relay</a></h3><p>Rehearses what happens when a route is blocked in a fictional venue. A coordinator verifies the replacement before publishing, and a newer incident invalidates an outdated approval.</p></div><div class="project-source"><span>Local demo</span><a href="https://github.com/rehanjafar/access-relay" aria-label="Access Relay source on GitHub">GitHub</a></div></li>
+<li><div><h3><a href="work/window-test/">Window Test</a></h3><p>Compares two versions of a notice on deadlines, required actions, and exceptions. The built-in example replays fixed answers against the text; it does not measure comprehension by real readers.</p></div><div class="project-source"><span>Local demo</span><a href="https://github.com/rehanjafar/window-test" aria-label="Window Test source on GitHub">GitHub</a></div></li>
 </ul>
 </section>
 <section class="section about" id="about" aria-labelledby="about-heading">
