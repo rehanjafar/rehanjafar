@@ -18,6 +18,7 @@
   const protectedArt = '.home-header, .activity-link, .koi-study, .skip';
   let width = 0, height = 0, scale = 1, fish = [], drops = [], guards = [];
   let pointer = null, frame = 0, last = 0, elapsed = 0, dropAt = 0;
+  let spawnAt=0,fishSerial=0;
   let dirty = true, ready = false, paused = false, timer;
 
   function syncSize() {
@@ -67,41 +68,69 @@
     }
     return out;
   }
-  function resetFish() {
-    const count = width < 620 ? 3 : 5;
-    fish = palette.slice(0,count).map(([ink, spots],i) => {
-      const y = height*(i+1)/(count+1);
-      const x = (i%2 ? .86 : .13)*width;
-      return {x,y,ink,spots,angle:rand()*tau, phase:rand()*tau,
-        size:(width<620?.33:.47)+rand()*.13,speed:25+rand()*14, turn:.33+rand()*.43};
-    });
+  const margin=32;
+  const slotCount=()=>width<620 ? 3 : 5;
+  function spawn() {
+    // Start fully outside the viewport. A fish keeps its own crossing direction.
+    const sideways=rand()<.78;
+    const sign=rand()<.5?-1:1;
+    const cross=sideways?height:width, span=sideways?width:height;
+    let entry=.5,best=-Infinity;
+    for(let i=0;i<9;i++){
+      const lane=.13+rand()*.74;
+      const near=sign>0 ? 27 : span-27;
+      const gap=sideways?nearest(near,lane*cross).gap:nearest(lane*cross,near).gap;
+      const score=Math.min(gap,130)+rand()*26;
+      if(score>best){best=score;entry=lane;}
+    }
+    const paletteIndex=(fishSerial++)%palette.length;
+    const [ink,spots]=palette[paletteIndex];
+    const long=sign>0?-margin:span+margin;
+    fish.push({x:sideways?long:entry*cross,y:sideways?entry*cross:long,ink,spots,sideways,sign,
+      entry,exit:clamp(entry+(rand()-.5)*.65,.12,.89),bend:(rand()-.5)*.24,
+      angle:sideways?(sign>0?0:Math.PI):sign*Math.PI/2,phase:rand()*tau,lateral:0,
+      size:(width<620?.33:.47)+rand()*.13,speed:32+rand()*16,
+      cadence:.32+rand()*.42});
   }
-  function swim(f, dt) {
-    const near = nearest(f.x,f.y);
-    let ax = near.dx * Math.max(0,1-near.gap/77)*2.6;
-    let ay = near.dy * Math.max(0,1-near.gap/77)*2.6;
-    if (pointer) {
-      const dx=f.x-pointer.x, dy=f.y-pointer.y, d=Math.hypot(dx,dy);
-      if (d < 140) {
-        const force=(1-d/140)*4;
-        ax += force*(d ? dx/d : Math.cos(f.phase));
-        ay += force*(d ? dy/d : Math.sin(f.phase));
+  function swim(f,dt) {
+    const {sideways,sign}=f, span=sideways?width:height, cross=sideways?height:width;
+    const long=sideways?f.x:f.y, lane=sideways?f.y:f.x;
+    const u=clamp((sign>0?long:span-long)/span,0,1);
+    const ahead=clamp(u+Math.min(.16,47/span),0,1);
+    const bend=Math.sin(Math.PI*ahead);
+    const course=clamp(f.entry+(f.exit-f.entry)*smooth(ahead)+f.bend*bend
+      +.026*Math.sin(ahead*tau*1.8+f.phase)*bend,.07,.93)*cross;
+    let steer=(course-lane)*.37;
+    const visibility=nearest(f.x,f.y);
+    const away=sideways?visibility.dy:visibility.dx;
+    steer+=away*12*Math.max(0,1-visibility.gap/50);
+    let caution=0;
+    if(pointer) {
+      const dx=f.x-pointer.x,dy=f.y-pointer.y,d=Math.hypot(dx,dy);
+      const offset=sideways?dy:dx;
+      if(d<137){
+        caution=1-d/137;
+        // Slip past the pointer instead of turning back or circling it.
+        steer+=Math.sign(Math.abs(offset)>2?offset:Math.sin(f.phase))*78*caution;
       }
     }
-    for (const other of fish) {
-      if (other===f) continue;
-      const dx=f.x-other.x, dy=f.y-other.y, d=Math.hypot(dx,dy);
-      if (d>0 && d<49) { ax += dx/d*(1-d/49); ay += dy/d*(1-d/49); }
+    for(const other of fish){
+      if(other===f)continue;
+      const dx=f.x-other.x,dy=f.y-other.y,d=Math.hypot(dx,dy);
+      if(d>0&&d<55)steer+=26*(sideways?dy:dx)/d*(1-d/55);
     }
-    const edge = 28;
-    ax += (Math.max(0,edge-f.x)-Math.max(0,edge-width+f.x))/edge*2;
-    ay += (Math.max(0,edge-f.y)-Math.max(0,edge-height+f.y))/edge*2;
-    const drift = f.angle + Math.sin(elapsed*f.turn+f.phase)*.47;
-    const desired = Math.atan2(Math.sin(drift)+ay,Math.cos(drift)+ax);
-    const delta = Math.atan2(Math.sin(desired-f.angle),Math.cos(desired-f.angle));
-    f.angle += clamp(delta,-2*dt,2*dt);
-    f.x = clamp(f.x + Math.cos(f.angle)*f.speed*dt,-8,width+8);
-    f.y = clamp(f.y + Math.sin(f.angle)*f.speed*dt,-8,height+8);
+    f.lateral+=(clamp(steer,-46,46)-f.lateral)*(1-Math.exp(-dt*2.4));
+    const forward=sign*f.speed*(1+.12*Math.sin(elapsed*f.cadence+f.phase))*(1-.26*caution);
+    const nextLane=clamp(lane+f.lateral*dt,12,cross-12);
+    const dx=sideways?forward*dt:nextLane-lane,dy=sideways?nextLane-lane:forward*dt;
+    f.x+=dx;f.y+=dy;
+    if(dx||dy){
+      const desired=Math.atan2(dy,dx);
+      const delta=Math.atan2(Math.sin(desired-f.angle),Math.cos(desired-f.angle));
+      f.angle+=delta*(1-Math.exp(-dt*5.5));
+    }
+    const edge=sideways?f.x:f.y;
+    return sign>0?edge<=span+margin:edge>=-margin;
   }
   function drawFish(f, fade) {
     // Articulated tail, clipped markings, and fins adapted from the pond study.
@@ -169,7 +198,12 @@
     ctx.clearRect(0,0,width,height);
     const fade=smooth(elapsed/1.35);
     rain(fade);
-    for (const f of fish) {swim(f,dt);drawFish(f,fade);}
+    if(elapsed>=spawnAt && fish.length<slotCount()){
+      spawn();
+      spawnAt=elapsed+1.4+rand()*1.7;
+    }
+    fish=fish.filter(f=>swim(f,dt));
+    for(const f of fish)drawFish(f,fade);
     // Hard erase behind protected content even if a fish crosses during scroll.
     ctx.globalCompositeOperation='destination-out';
     for(const b of guards) ctx.fillRect(b.l,b.t,b.r-b.l,b.b-b.t);
@@ -179,7 +213,7 @@
   function run() {
     if (frame || !ready || paused || reduce.matches || document.hidden) return;
     canvas.hidden=false;
-    if (!fish.length) {syncSize();resetFish();}
+    syncSize();
     last=0;dirty=true;frame=requestAnimationFrame(draw);
   }
   function stop(hide=true) {
@@ -194,8 +228,8 @@
   }
 
   const alreadyLoaded = document.readyState==='complete';
-  if (alreadyLoaded) timer=setTimeout(start,20000);
-  else window.addEventListener('load',()=>{timer=setTimeout(start,20000);},{once:true});
+  if (alreadyLoaded) timer=setTimeout(start,8000);
+  else window.addEventListener('load',()=>{timer=setTimeout(start,8000);},{once:true});
   control.addEventListener('click',()=>{
     paused=!paused;
     control.textContent=paused?'Play ambient pond':'Pause ambient pond';
