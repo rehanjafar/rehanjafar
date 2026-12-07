@@ -19,17 +19,21 @@ repeating-linear-gradient(119deg,#1a1a1a00 0 3px,#d7e0d104 3px 4px) fixed,#191c1
 .personal-home{display:none}
 .personal .personal-home{max-width:1036px;min-height:640px;margin:auto;padding:clamp(3.5rem,8vh,6.5rem) 2rem 5.4rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(275px,.68fr);gap:clamp(2rem,8vw,7.75rem);align-items:start}
 .personal-intro h1{font-size:clamp(2.2rem,4.2vw,3.22rem);line-height:1.06;letter-spacing:-.042em;margin:.38em 0 .6em}
-.personal-intro p{color:#d6d8ce;font-size:1.08rem;line-height:1.61;max-width:49ch;margin:0 0 1.1em}
+.personal-intro p{color:#d6d8ce;font-size:1.08rem;line-height:1.69;max-width:49ch;margin:0 0 1.27em}
 .personal-intro a{color:#efeee9}
 .personal-intro .aside-note{color:var(--muted);margin-top:1.5em}
 .home-links{border-top:1px solid var(--line);padding-top:1.08rem;margin-top:1.5rem;font-size:.94rem;gap:1.35rem}
 .home-art{display:grid;gap:1.35rem}
+@media(min-width:741px){
+ .home-art{align-self:stretch;grid-template-rows:auto 1fr}
+ .koi-study{align-self:center}
+}
 .activity-link{display:block}
 .activity-label{display:flex;justify-content:space-between;gap:.6rem;align-items:baseline;color:#ccccbf;font-size:.89rem;margin:0 0 .5rem}
 .activity-label span:last-child{font-size:.78rem;color:var(--muted)}
 #activity-grid{display:block;width:100%;height:auto}
 .koi-study{margin:0;text-align:center;display:grid;justify-items:center}
-.koi-study>canvas{display:block;width:min(100%,288px);height:auto;aspect-ratio:288/318;image-rendering:pixelated;filter:drop-shadow(0 14px 15px #080d09a0)}
+.koi-study>canvas{display:block;width:min(100%,350px);height:auto;aspect-ratio:288/318;image-rendering:pixelated;filter:drop-shadow(0 14px 15px #080d09a0)}
 .koi-study>img{width:100%;height:auto;border-radius:4px}
 .koi-study figcaption{display:flex;align-items:center;gap:.95rem;font-size:.85rem;color:var(--muted);min-height:31px}
 #art-motion{background:none;border:0;color:inherit;text-decoration:underline;text-underline-offset:.24em;cursor:pointer;padding:.6rem .25rem}
@@ -68,6 +72,7 @@ repeating-linear-gradient(119deg,#1a1a1a00 0 3px,#d7e0d104 3px 4px) fixed,#191c1
 .icon-defs{position:absolute;overflow:hidden;pointer-events:none}
 .icon-link{display:inline-flex;align-items:center;gap:.34em}
 .link-icon{display:inline-block;flex:none;width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;color:#bbc2b7}
+.school-link{display:inline-block;white-space:nowrap}
 .school-link .link-icon{color:#d8b777;margin-right:.18em;vertical-align:-.13em}
 .activity-label>span:last-child{font-size:.78rem;color:var(--muted)}
 .activity-label .icon-link span{font-size:inherit;color:inherit}
