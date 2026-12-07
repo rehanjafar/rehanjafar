@@ -1,0 +1,4 @@
+/* Inert viewport decoration: never sits above readable content or receives input. */
+#quiet-pond{position:fixed;inset:0;display:block;width:100%;height:100%;z-index:0;pointer-events:none}
+#quiet-pond-motion{background:none;border:0;color:inherit;text-decoration:underline;text-underline-offset:.24em;cursor:pointer;padding:.6rem .25rem}
+@media(prefers-reduced-motion:reduce){#quiet-pond,#quiet-pond-motion{display:none!important}}

@@ -9,6 +9,8 @@
 <link rel="icon" href="folio-media/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="atlas.css"><link rel="stylesheet" href="personal.css?v=3"><link rel="stylesheet" href="koi-entrance.css">
 <script src="commits/snapshot.js" defer></script><script src="personal.js?v=4" defer></script>
+<link rel="stylesheet" href="quiet-pond.css">
+<script src="quiet-pond.js" defer></script>
 </head>
 <body id="top">
 <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" focusable="false">
@@ -27,6 +29,7 @@
 <nav aria-label="Main navigation"><a href="#work">Projects</a><a href="#lab">Demos</a><a href="#about">Contact</a></nav>
 <a href="mailto:rjafar@uwaterloo.ca" class="header-contact">Email</a>
 </header>
+<canvas id="quiet-pond" aria-hidden="true" hidden></canvas>
 <main id="main">
 <section class="personal-home" aria-labelledby="personal-name">
 <div class="personal-intro">
@@ -43,7 +46,7 @@
 <figure class="koi-study">
 <canvas id="koi-study" width="288" height="318" aria-hidden="true" hidden></canvas>
 <img id="koi-fallback" src="images/pond-still.webp" decoding="async" loading="lazy" alt="" width="950" height="480">
-<figcaption><a href="work/after-the-rain/">Koi study</a><button type="button" id="art-motion" hidden>Pause</button></figcaption>
+<figcaption><a href="work/after-the-rain/">Koi study</a><button type="button" id="art-motion" hidden>Pause</button><button type="button" id="quiet-pond-motion" hidden>Pause ambient pond</button></figcaption>
 </figure>
 </aside>
 </section>
