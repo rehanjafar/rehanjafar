@@ -2,7 +2,7 @@
   'use strict';
   const scene = document.querySelector('.koi-entrance');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  if (!scene?.showModal || reduce.matches || location.hash) return;
+  if (!scene?.showModal || reduce.matches || location.hash || new URLSearchParams(location.search).get('view') === 'list') return;
   try { if (sessionStorage.getItem('koi-entrance-seen')) return; } catch {}
   const canvas = scene.querySelector('canvas'), skip = scene.querySelector('button');
   const ctx = canvas.getContext('2d');
