@@ -201,51 +201,58 @@
     if(f.mode==='exit')return f.x>=-margin&&f.x<=width+margin&&f.y>=-margin&&f.y<=height+margin;
     return elapsed-f.born<86&&f.x>=-margin*2&&f.x<=width+margin*2&&f.y>=-margin*2&&f.y<=height+margin*2;
   }
+  function spine(f,x){
+    const t=clamp((25-x)/74,0,1);
+    const flex=(5.9+f.effort*6.1)*Math.sin(f.stroke-t*4.15)*t*t;
+    return flex-7.8*clamp(f.turnRate,-1.4,1.4)*t*t;
+  }
   function drawFish(f, fade) {
-    // Articulated tail, clipped markings, and fins adapted from the pond study.
-    const radius = 51*f.size;
+    const radius = 58*f.size;
     const textFade = smooth((nearest(f.x,f.y).gap-radius)/51);
     const mouseFade = pointer ? smooth((Math.hypot(pointer.x-f.x,pointer.y-f.y)-radius-24)/59) : 1;
     const alpha = .55*fade*textFade*mouseFade;
     if (alpha<.008) return;
-    const wag = Math.sin(elapsed*5+f.phase), tail = wag*8;
     ctx.save();
     ctx.globalAlpha=alpha;
     ctx.translate(f.x,f.y);ctx.rotate(f.angle);ctx.scale(f.size,f.size);
+    const y=(x,a)=>a+spine(f,x);
+    const move=(x,a)=>ctx.moveTo(x,y(x,a));
+    const line=(x,a)=>ctx.lineTo(x,y(x,a));
+    const curve=(x1,y1,x2,y2,x3,y3)=>ctx.bezierCurveTo(x1,y(x1,y1),x2,y(x2,y2),x3,y(x3,y3));
+    const q=(x1,y1,x2,y2)=>ctx.quadraticCurveTo(x1,y(x1,y1),x2,y(x2,y2));
+    const flare=Math.sin(f.stroke-1.3)*2.7+Math.abs(f.turnRate)*1.8;
     ctx.fillStyle=f.ink+'a8';
-    ctx.beginPath();ctx.moveTo(-17,0);
-    ctx.bezierCurveTo(-28,tail-2,-34,tail-13,-48,tail-13);
-    ctx.quadraticCurveTo(-44,tail-1,-37,tail+2);
-    ctx.quadraticCurveTo(-44,tail+9,-45,tail+13);
-    ctx.bezierCurveTo(-33,tail+10,-23,tail+4,-17,0);
-    ctx.moveTo(8,-5);ctx.quadraticCurveTo(-1,-18,-11,-15+wag*2);ctx.lineTo(-7,-3);
-    ctx.moveTo(8,5);ctx.quadraticCurveTo(-1,18,-11,15+wag*2);ctx.lineTo(-7,3);ctx.fill();
-    ctx.beginPath();ctx.moveTo(25,0);
-    ctx.bezierCurveTo(21,-10,6,-11,-5,-7);
-    ctx.bezierCurveTo(-15,-4,-23,tail-1,-31,tail);
-    ctx.bezierCurveTo(-23,tail+4,-15,6,-5,8);
-    ctx.bezierCurveTo(7,11,21,10,25,0);
+    ctx.beginPath();move(-17,0);
+    curve(-28,-3,-34,-13,-48,-13);q(-44,-1,-37,2);
+    q(-44,9,-45,13);curve(-33,10,-23,4,-17,0);
+    move(8,-5);q(-1,-17-flare,-11,-14-flare);line(-7,-3);
+    move(8,5);q(-1,17-flare,-11,14-flare);line(-7,3);ctx.fill();
+    ctx.beginPath();move(25,0);
+    curve(21,-10,6,-11,-5,-7);curve(-15,-4,-23,-2,-31,0);
+    curve(-23,3,-15,6,-5,8);curve(7,11,21,10,25,0);
     const glaze=ctx.createLinearGradient(0,-10,0,11);
     glaze.addColorStop(0,f.spots);glaze.addColorStop(.45,f.ink);glaze.addColorStop(1,f.spots);
     ctx.fillStyle=glaze;ctx.fill();ctx.clip();
-    for(let x=-24;x<23;x+=2.6)for(let y=-7;y<=7;y+=2.4) {
-      const n = Math.sin(x*1.37+y*3.23+f.phase)+Math.cos(x*.42-y*.73);
+    for(let x=-24;x<23;x+=2.6)for(let v=-7;v<=7;v+=2.4){
+      const n=Math.sin(x*1.37+v*3.23+f.phase)+Math.cos(x*.42-v*.73);
       if(n<.1)continue;
       ctx.fillStyle=n>1.1?f.spots:'#e0d8bf88';
-      ctx.fillRect(x,y,n>1.1?1.8:1,1.7);
+      ctx.fillRect(x,y(x,v),n>1.1?1.8:1,1.7);
     }
-    ctx.fillStyle='#212526';ctx.fillRect(18,-3,1.9,1.9);ctx.fillRect(18,3,1.9,1.9);
+    ctx.fillStyle='#212526';ctx.fillRect(18,y(18,-3),1.9,1.9);ctx.fillRect(18,y(18,3),1.9,1.9);
     ctx.restore();
   }
   function leaveWake(f) {
-    const last=f.wakeAnchor, lim=10+f.size*4;
+    const last=f.wakeAnchor,lim=9+f.size*5+(1-f.effort)*4;
     if(last&&Math.hypot(last.x-f.x,last.y-f.y)<lim)return;
     f.wakeAnchor={x:f.x,y:f.y};
-    const stern=f.size*20;
-    const x=f.x-Math.cos(f.angle)*stern,y=f.y-Math.sin(f.angle)*stern;
+    const spineX=-32,stern=spineX*f.size,sway=spine(f,spineX)*f.size;
+    const c=Math.cos(f.angle),s=Math.sin(f.angle);
+    const x=f.x+c*stern-s*sway,y=f.y+s*stern+c*sway;
     if(x < -25 || x > width+25 || y < -25 || y > height+25 ||
        nearest(x,y).gap<10 || (pointer && Math.hypot(pointer.x-x,pointer.y-y)<62))return;
-    wakes.push({x,y,angle:f.angle,size:f.size,born:elapsed,sway:Math.sin(elapsed*4+f.phase)});
+    const angle=Math.atan2(f.vy,f.vx)+clamp((spine(f,-27)-spine(f,-39))*.035,-.19,.19);
+    wakes.push({x,y,angle,size:f.size,born:elapsed,sway:Math.sin(f.stroke),force:.62+f.effort*.57});
     if(wakes.length>46)wakes.shift();
   }
   function drawWakes(fade) {
@@ -256,7 +263,7 @@
       const x=w.x-Math.cos(w.angle)*age*2,y=w.y-Math.sin(w.angle)*age*2;
       const clear=smooth((nearest(x,y).gap-Math.max(rx,ry))/29);
       const avoid=pointer?smooth((Math.hypot(pointer.x-x,pointer.y-y)-25)/69):1;
-      const alpha=.34*fade*clear*avoid*smooth(age/.23)*(1-p)**1.45;
+      const alpha=.37*w.force*fade*clear*avoid*smooth(age/.23)*(1-p)**1.45;
       if(alpha<.006)continue;
       ctx.save();ctx.translate(x,y);ctx.rotate(w.angle+w.sway*.065);
       ctx.lineWidth=.85;
