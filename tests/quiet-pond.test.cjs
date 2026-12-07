@@ -60,16 +60,23 @@ test('system reduced motion stops the animation or keeps it from starting',()=>{
   s.motion.matches=false;s.listeners.motion();assert.equal(s.canvas.hidden,false);
   s.motion.matches=true;s.listeners.motion();assert.equal(s.canvas.hidden,true);assert.equal(s.raf.size,0);
 });
-test('enters offscreen, picks distinct headings and exits without resetting on screen',()=>{
+test('enters offscreen, alternates thrust and glide, and exits offscreen',()=>{
   const s=scene({text:false});
   s.listeners.load();s.advance(8000);s.frames(1);
   const f=s.fleet[0][0];
   assert(f.x<0||f.x>1000||f.y<0||f.y>700);
-  s.frames(1620);
+  s.frames(2100);
   const trace=s.fleet.map(agents=>agents.find(a=>a.phase===f.phase)).filter(Boolean);
   const open=trace.filter(a=>a.mode==='wander');
   assert(open.length>60);
-  assert(new Set(open.map(a=>a.target)).size>=3);
+  const speeds=open.map(a=>a.speed);
+  assert(Math.max(...speeds)-Math.min(...speeds)>10);
+  assert(open.some(a=>a.effort>.55)&&open.some(a=>a.effort<.12));
+  assert(open.some(a=>a.turnRate>.18)&&open.some(a=>a.turnRate<-.18));
+  for(let i=1;i<trace.length;i++){
+    const d=trace[i].angle-trace[i-1].angle;
+    assert(Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))<.13);
+  }
   const angleBins=new Set(open.map(a=>Math.round(a.angle*2)));
   assert(angleBins.size>=4);
   const end=trace.at(-1);
