@@ -11,6 +11,14 @@
 <script src="commits/snapshot.js" defer></script><script src="personal.js" defer></script><script src="koi-entrance.js" defer></script>
 </head>
 <body id="top">
+<svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" focusable="false">
+<symbol id="i-waterloo" viewBox="0 0 24 24"><path d="M4 4h16v8c0 4-4 7-8 9-4-2-8-5-8-9Z"/><path d="m7 9 2 5 3-4 3 4 2-5"/></symbol>
+<symbol id="i-resume" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h8"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
+<symbol id="i-git" viewBox="0 0 24 24"><circle cx="7" cy="5" r="2"/><circle cx="7" cy="19" r="2"/><circle cx="17" cy="7" r="2"/><path d="M7 7v10m0-3c5 0 10-2 10-5"/></symbol>
+<symbol id="i-linkedin" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M8 11v6m0-10v.5M12 17v-6m0 2.5c0-3.2 5-3.4 5 0V17"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M4 4h4l12 16h-4zM5 20l6-7m2-2 6-7"/></symbol>
+</svg>
 <dialog class="koi-entrance" aria-label="Portfolio introduction"><canvas aria-hidden="true"></canvas><button type="button" autofocus>Skip intro</button></dialog>
 <a class="skip" href="#main">Skip to content</a>
 <header class="home-header">
@@ -22,13 +30,13 @@
 <section class="personal-home" aria-labelledby="personal-name">
 <div class="personal-intro">
 <h1 id="personal-name">Rehan Jafar</h1>
-<p>I study computer science at the <a href="https://uwaterloo.ca/">University of Waterloo</a>. Lately I’ve been working on a <a href="work/waterloo-safari-reader/">Safari extension for LEARN</a> that keeps the sign-in in Safari, and a <a href="work/pedot-multiphysics/">polymer growth simulator</a> that recalculates the electric field as the deposit grows.</p>
+<p>I study computer science at the <a class="school-link" href="https://uwaterloo.ca/"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-waterloo"></use></svg>University of Waterloo</a>. Lately I’ve been working on a <a href="work/waterloo-safari-reader/">Safari extension for LEARN</a> that keeps the sign-in in Safari, and a <a href="work/pedot-multiphysics/">polymer growth simulator</a> that recalculates the electric field as the deposit grows.</p>
 <p>I’ve also been working on <a href="work/local-engineer/">Local Engineer</a>, a terminal tool that saves its proposed changes as a Git patch so I can read the diff before applying anything. The koi on this page is what I work on when I want to draw with code.</p>
-<nav class="home-links" aria-label="Find me"><a href="resume.pdf">Résumé</a><a href="mailto:rjafar@uwaterloo.ca">Email</a><a href="https://github.com/rehanjafar">GitHub</a><a href="https://www.linkedin.com/in/rehan-jafar">LinkedIn</a><a href="https://x.com/rehanjfr">X</a></nav>
+<nav class="home-links" aria-label="Find me"><a class="icon-link" href="resume.pdf"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-resume"></use></svg><span>Résumé</span></a><a class="icon-link" href="mailto:rjafar@uwaterloo.ca"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-mail"></use></svg><span>Email</span></a><a class="icon-link" href="https://github.com/rehanjafar"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-git"></use></svg><span>GitHub</span></a><a class="icon-link" href="https://www.linkedin.com/in/rehan-jafar"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-linkedin"></use></svg><span>LinkedIn</span></a><a class="icon-link" href="https://x.com/rehanjfr"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg><span>X</span></a></nav>
 </div>
 <aside class="home-art" aria-label="GitHub activity and procedural koi">
 <a class="activity-link" href="commits/">
-<span class="activity-label"><span>GitHub activity</span><span id="activity-period">Commit Reef</span></span>
+<span class="activity-label"><span class="icon-link"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-git"></use></svg><span>GitHub activity</span></span><span id="activity-period">Commit Reef</span></span>
 <svg id="activity-grid" viewBox="0 0 317 41" role="img" aria-label="Recorded public commit activity" hidden></svg>
 </a>
 <figure class="koi-study">
@@ -58,7 +66,7 @@
 </section>
 <section class="section about" id="about" aria-labelledby="about-heading">
 <h2 id="about-heading">Contact</h2>
-<nav class="home-links" aria-label="Contact links"><a href="mailto:rjafar@uwaterloo.ca">Email</a><a href="https://github.com/rehanjafar">GitHub</a><a href="https://www.linkedin.com/in/rehan-jafar">LinkedIn</a><a href="https://x.com/rehanjfr">X</a></nav>
+<nav class="home-links" aria-label="Contact links"><a class="icon-link" href="mailto:rjafar@uwaterloo.ca"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-mail"></use></svg><span>Email</span></a><a class="icon-link" href="https://github.com/rehanjafar"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-git"></use></svg><span>GitHub</span></a><a class="icon-link" href="https://www.linkedin.com/in/rehan-jafar"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-linkedin"></use></svg><span>LinkedIn</span></a><a class="icon-link" href="https://x.com/rehanjfr"><svg class="link-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-x"></use></svg><span>X</span></a></nav>
 </section>
 </main>
 <footer class="bar end"><span>Rehan Jafar / Waterloo</span><a href="#top">Back to top ↑</a></footer>
