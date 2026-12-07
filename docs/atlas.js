@@ -1,11 +1,14 @@
 (() => {
   'use strict';
-  const list = new URLSearchParams(location.search).get('view') === 'list';
-  const mode = document.getElementById('mode');
-  if (list) {
+  const view = new URLSearchParams(location.search).get('view');
+  if (view === 'gallery') {
+    document.documentElement.classList.remove('personal');
+    document.querySelector('.gallery-link').textContent = 'Personal home';
+    document.querySelector('.gallery-link').href = './';
+  } else if (view === 'list') {
     document.body.classList.add('list-mode');
-    mode.textContent = 'Gallery view';
-    mode.href = './';
+    return;
+  } else {
     return;
   }
   const space = document.querySelector('.space'), orbit = document.querySelector('.orbit');

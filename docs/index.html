@@ -1,25 +1,45 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="personal">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="Rehan Jafar’s portfolio: software, simulations, and generative art at Waterloo.">
-<meta name="theme-color" content="#e4e7dd">
+<meta name="theme-color" content="#191c1c">
 <title>Rehan Jafar · Projects &amp; experiments</title>
 <link rel="icon" href="folio-media/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="atlas.css"><link rel="stylesheet" href="koi-entrance.css">
-<script src="atlas.js" defer></script><script src="koi-entrance.js" defer></script>
+<link rel="stylesheet" href="atlas.css"><link rel="stylesheet" href="personal.css"><link rel="stylesheet" href="koi-entrance.css">
+<script src="commits/snapshot.js" defer></script><script src="personal.js" defer></script><script src="atlas.js" defer></script><script src="koi-entrance.js" defer></script>
 </head>
 <body id="top">
 <dialog class="koi-entrance" aria-label="Portfolio introduction"><canvas aria-hidden="true"></canvas><button type="button" autofocus>Skip intro</button></dialog>
 <a class="skip" href="#main">Skip to content</a>
-<header class="bar">
-<a class="wordmark" href="./" aria-label="Rehan Jafar, home"><span class="sigil" aria-hidden="true">rj</span><span>rehan jafar</span></a>
-<nav aria-label="Main navigation"><a href="#work">Work</a><a href="#lab">Playground</a><a href="#about">Info</a></nav>
-<a class="mode" id="mode" href="?view=list#work">List view</a>
+<header class="home-header">
+<a href="./" class="home-mark" aria-label="Rehan Jafar, home">rj<span>.</span></a>
+<nav aria-label="Main navigation"><a href="#work">Projects</a><a href="#lab">Playground</a><a href="#about">About</a></nav>
+<a href="?view=gallery#gallery" class="gallery-link">Gallery view <span aria-hidden="true">↗</span></a>
 </header>
 <main id="main">
-<section class="gallery" aria-labelledby="name">
+<section class="personal-home" aria-labelledby="personal-name">
+<div class="personal-intro">
+<h1 id="personal-name">Rehan Jafar</h1>
+<p>I’m a computer science student at the <a href="https://uwaterloo.ca/">University of Waterloo</a>. I like building tools that run locally, simulations that let me see what the math is doing, and things that move on screen.</p>
+<p>Recently I’ve been working on a <a href="work/waterloo-safari-reader/">course reader for Safari</a> and a <a href="work/pedot-multiphysics/">polymer growth simulation</a>. The koi is from my <a href="work/after-the-rain/">generative art experiments</a>.</p>
+<p class="aside-note">Away from the screen: public speaking and getting better at the gym.</p>
+<nav class="home-links" aria-label="Find me"><a href="mailto:rjafar@uwaterloo.ca">Email</a><a href="https://github.com/rehanjafar">GitHub</a><a href="https://www.linkedin.com/in/rehan-jafar">LinkedIn</a><a href="https://x.com/rehanjfr">X</a></nav>
+</div>
+<aside class="home-art" aria-label="GitHub activity and procedural koi">
+<a class="activity-link" href="commits/">
+<span class="activity-label"><span>GitHub activity</span><span id="activity-period">Commit Reef</span></span>
+<svg id="activity-grid" viewBox="0 0 317 41" role="img" aria-label="Recorded public commit activity" hidden></svg>
+</a>
+<figure class="koi-study">
+<canvas id="koi-study" width="288" height="318" aria-hidden="true" hidden></canvas>
+<img id="koi-fallback" src="images/pond-still.webp" alt="" width="950" height="480">
+<figcaption><a href="work/after-the-rain/">Koi study</a><button type="button" id="art-motion" hidden>Pause</button></figcaption>
+</figure>
+</aside>
+</section>
+<section class="gallery" id="gallery" aria-labelledby="name">
 <div class="intro"><p class="eyebrow"><span></span> WATERLOO, ON</p><h1 id="name">Rehan<br> Jafar<span>.</span></h1><p>Computer science at Waterloo.<br> I build software and things that move.</p><a href="#about">More about me <span aria-hidden="true">↗</span></a></div>
 <div class="space" aria-label="Interactive project gallery" hidden>
 <div class="grid-lines" aria-hidden="true"></div>
