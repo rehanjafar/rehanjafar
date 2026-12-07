@@ -47,7 +47,7 @@
   }
   const visiblePoints=pts.filter(p=>p.n>.34);
   let playing=!reduce.matches,inView=true,frame=0,last=0,phase=.28,drift=.28,yaw=0,pitch=0,targetYaw=0,targetPitch=0;
-  let aimUntil=-Infinity;
+  let aimUntil=-Infinity,drag=null;
   const aimHold=850;
   function paint(now){
     frame=0;const dt=last?Math.min(38,now-last):0;
@@ -82,29 +82,64 @@
   function step(now){if(now-last<31){frame=requestAnimationFrame(step);return;}paint(now);}
   function refresh(){if(frame)cancelAnimationFrame(frame);last=0;paint(performance.now());}
   canvas.hidden=false;document.getElementById('koi-fallback').hidden=true;toggle.hidden=false;
+  const canAim=()=>playing&&!reduce.matches;
   const releaseAim=()=>{if(aimUntil===Infinity)aimUntil=performance.now()+aimHold;};
-  const center=()=>{aimUntil=-Infinity;targetYaw=0;targetPitch=0;yaw=0;pitch=0;};
-  const updateMotion=()=>{center();toggle.textContent=playing?'Pause':'Play';refresh();};
+  function endDrag(e){
+    if(!drag||(e&&e.pointerId!==drag.id))return;
+    const {id}=drag;
+    drag=null;
+    canvas.classList.remove('is-dragging');
+    if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);
+    releaseAim();
+  }
+  function syncControls(){
+    toggle.textContent=playing?'Pause':'Play';
+    canvas.classList.toggle('can-grab',canAim());
+  }
+  const updateMotion=()=>{
+    endDrag();aimUntil=-Infinity;targetYaw=0;targetPitch=0;yaw=0;pitch=0;
+    syncControls();refresh();
+  };
   toggle.addEventListener('click',()=>{playing=!playing;updateMotion();});
-  function aim(e){
-    if(!playing||reduce.matches||!e.isPrimary)return;
+  function hover(e){
+    if(!canAim()||drag||!e.isPrimary||e.pointerType!=='mouse'||e.buttons)return;
     const b=canvas.getBoundingClientRect();
-    const axis=(value,start,length)=>Math.max(-1,Math.min(1,2*(value-start)/length-1));
     if(!b.width||!b.height)return;
+    const axis=(value,start,length)=>Math.max(-1,Math.min(1,2*(value-start)/length-1));
     aimUntil=Infinity;
     targetYaw=axis(e.clientX,b.left,b.width)*1.05;
     targetPitch=axis(e.clientY,b.top,b.height)*.57;
   }
-  canvas.addEventListener('pointerenter',aim);
-  canvas.addEventListener('pointerdown',aim);
-  canvas.addEventListener('pointermove',aim);
-  canvas.addEventListener('pointerleave',releaseAim);
-  canvas.addEventListener('pointercancel',releaseAim);
-  canvas.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')releaseAim();});
+  function startDrag(e){
+    if(!canAim()||drag||!e.isPrimary||e.button!==0)return;
+    const {width,height}=canvas.getBoundingClientRect();
+    if(!width||!height)return;
+    try{canvas.setPointerCapture(e.pointerId);}catch{return;}
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,width,height,startYaw:yaw,startPitch:pitch};
+    targetYaw=yaw;targetPitch=pitch;aimUntil=Infinity;
+    canvas.classList.add('is-dragging');
+  }
+  function move(e){
+    if(!drag){hover(e);return;}
+    if(e.pointerId!==drag.id)return;
+    // Capture keeps these relative deltas flowing outside the canvas bounds.
+    targetYaw=drag.startYaw+2.6*(e.clientX-drag.x)/drag.width;
+    targetPitch=Math.max(-1.05,Math.min(1.05,drag.startPitch+1.5*(e.clientY-drag.y)/drag.height));
+  }
+  const leave=()=>{if(!drag)releaseAim();};
+  const interrupt=()=>{endDrag();releaseAim();};
+  canvas.addEventListener('pointerenter',hover);
+  canvas.addEventListener('pointerdown',startDrag);
+  canvas.addEventListener('pointermove',move);
+  canvas.addEventListener('pointerleave',leave);
+  canvas.addEventListener('pointerup',endDrag);
+  canvas.addEventListener('pointercancel',endDrag);
+  canvas.addEventListener('lostpointercapture',endDrag);
+  window.addEventListener('blur',interrupt);
   reduce.addEventListener?.('change',()=>{playing=!reduce.matches;updateMotion();});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAim();refresh();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt();refresh();});
   if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{inView=e.isIntersecting;refresh();}).observe(canvas);
-  toggle.textContent=playing?'Pause':'Play';refresh();
+  syncControls();refresh();
   }
   const entrance=document.querySelector('.koi-entrance');
   function afterPaint(){
