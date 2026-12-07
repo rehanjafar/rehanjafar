@@ -46,24 +46,29 @@
     pts.push({x:curve(.12)+side*18+Math.cos(a)*r,y:-91+Math.sin(a)*r,z:9+Math.cos(a)*2,t:.12,shade:.5,n,color:i%8===0?[245,235,210]:[31,28,23]});
   }
   const visiblePoints=pts.filter(p=>p.n>.34);
-  let playing=!reduce.matches,inView=true,frame=0,last=0,phase=.28,lean=0;
+  let playing=!reduce.matches,inView=true,frame=0,last=0,phase=.28,yaw=0,pitch=0,targetYaw=0,targetPitch=0;
   function paint(now){
     frame=0;const dt=last?Math.min(38,now-last):0;
     if(playing&&inView&&!document.hidden)phase+=dt*.00068;
     last=now;
-    const a=Math.sin(phase)*.63+lean, c=Math.cos(a),s=Math.sin(a);
+    const follow=1-Math.exp(-dt/48);
+    yaw+=(targetYaw-yaw)*follow;
+    pitch+=(targetPitch-pitch)*follow;
+    const a=Math.sin(phase)*.63+yaw, c=Math.cos(a),s=Math.sin(a);
+    const pc=Math.cos(pitch),ps=Math.sin(pitch);
     ctx.clearRect(0,0,288,318);
     const rings=ctx.createRadialGradient(145,216,8,145,216,96);
     rings.addColorStop(0,'#a7aa8f22');rings.addColorStop(1,'#a7aa8f00');
     ctx.fillStyle=rings;ctx.fillRect(38,112,214,194);
     const cloud=visiblePoints.map(p=>{
       const flex=Math.sin(phase*3+p.t*5)*11*Math.max(0,p.t-.16), x=p.x+flex;
-      return {p,x:x*c+p.z*s,z:p.z*c-x*s};
+      const depth=p.z*c-x*s;
+      return {p,x:x*c+p.z*s,y:p.y*pc-depth*ps,z:depth*pc+p.y*ps};
     }).sort((a,b)=>a.z-b.z);
     for(const q of cloud){
       const p=q.p, f=.58+p.shade*.28+Math.min(.17,Math.max(-.14,q.z*.004))+.13*p.n;
       ctx.fillStyle='rgb('+p.color.map(v=>Math.min(255,Math.round(v*f))).join(',')+')';
-      const x=Math.round((145+q.x+p.y*.23)/2)*2,y=Math.round((147+p.y-q.x*.14+q.z*.08)/2)*2;
+      const x=Math.round((145+q.x+q.y*.23)/2)*2,y=Math.round((147+q.y-q.x*.14+q.z*.08)/2)*2;
       ctx.fillRect(x,y,p.n>.6?2:1,2);
     }
     if(playing&&inView&&!document.hidden)frame=requestAnimationFrame(step);
@@ -71,10 +76,24 @@
   function step(now){if(now-last<31){frame=requestAnimationFrame(step);return;}paint(now);}
   function refresh(){if(frame)cancelAnimationFrame(frame);last=0;paint(performance.now());}
   canvas.hidden=false;document.getElementById('koi-fallback').hidden=true;toggle.hidden=false;
-  toggle.addEventListener('click',()=>{playing=!playing;toggle.textContent=playing?'Pause':'Play';refresh();});
-  canvas.addEventListener('pointermove',e=>{if(!playing||reduce.matches)return;const b=canvas.getBoundingClientRect();lean=((e.clientX-b.left)/b.width-.5)*.55;});
-  canvas.addEventListener('pointerleave',()=>{lean=0;});
-  reduce.addEventListener?.('change',()=>{playing=!reduce.matches;toggle.textContent=playing?'Pause':'Play';refresh();});
+  const resetAim=()=>{targetYaw=0;targetPitch=0;};
+  const center=()=>{resetAim();yaw=0;pitch=0;};
+  const updateMotion=()=>{center();toggle.textContent=playing?'Pause':'Play';refresh();};
+  toggle.addEventListener('click',()=>{playing=!playing;updateMotion();});
+  function aim(e){
+    if(!playing||reduce.matches||!e.isPrimary)return;
+    const b=canvas.getBoundingClientRect();
+    const axis=(value,start,length)=>Math.max(-1,Math.min(1,2*(value-start)/length-1));
+    targetYaw=axis(e.clientX,b.left,b.width)*.82;
+    targetPitch=axis(e.clientY,b.top,b.height)*.43;
+  }
+  canvas.addEventListener('pointerenter',aim);
+  canvas.addEventListener('pointerdown',aim);
+  canvas.addEventListener('pointermove',aim);
+  canvas.addEventListener('pointerleave',resetAim);
+  canvas.addEventListener('pointercancel',resetAim);
+  canvas.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')resetAim();});
+  reduce.addEventListener?.('change',()=>{playing=!reduce.matches;updateMotion();});
   document.addEventListener('visibilitychange',refresh);
   if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{inView=e.isIntersecting;refresh();}).observe(canvas);
   toggle.textContent=playing?'Pause':'Play';refresh();
