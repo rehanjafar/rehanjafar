@@ -84,15 +84,30 @@ repeating-linear-gradient(119deg,#1a1a1a00 0 3px,#d7e0d104 3px 4px) fixed,#191c1
 html.personal{scroll-padding-top:84px}
 .home-header{position:sticky;top:0;z-index:3;isolation:isolate;border-bottom-color:transparent}
 .home-header::before{
- content:"";position:absolute;z-index:-1;inset:0 clamp(.32rem,1vw,.85rem) -.45rem;
- border-radius:0 0 clamp(1.4rem,4vw,3.75rem) clamp(1.4rem,4vw,3.75rem);
+ content:"";position:absolute;z-index:-1;inset:0 var(--notch-inset,.5rem) var(--notch-bottom,-.65rem);
+ border-radius:0 0 var(--notch-radius,3.5rem) var(--notch-radius,3.5rem);
  pointer-events:none;
- background:linear-gradient(180deg,rgba(10,14,15,.40) 0%,rgba(19,25,25,.40) 38%,rgba(24,30,29,.21) 76%,rgba(24,30,29,0) 100%);
- backdrop-filter:blur(13px);
- -webkit-mask-image:linear-gradient(#000 0%,#000 55%,transparent 100%);
- mask-image:linear-gradient(#000 0%,#000 55%,transparent 100%);
+ /* Lift the top edge against charcoal rather than layering similar dark tones. */
+ background:radial-gradient(ellipse var(--notch-span,60%) 138% at 50% -20%,
+   rgb(111 141 133 / .40) 0%,rgb(93 117 112 / .37) 35%,
+   rgb(76 98 93 / .27) 58%,rgb(55 73 69 / .11) 79%,transparent 100%);
+ backdrop-filter:blur(12px);
+ -webkit-mask-image:radial-gradient(ellipse calc(var(--notch-span,60%) + 1%) 140% at 50% -20%,#000 54%,transparent 100%);
+ mask-image:radial-gradient(ellipse calc(var(--notch-span,60%) + 1%) 140% at 50% -20%,#000 54%,transparent 100%);
 }
-@media(max-width:740px){html.personal{scroll-padding-top:72px}}
+@supports (mask-composite:intersect){
+ .home-header::before{
+   /* Fade the ends to zero before the box edge so there is no visible seam. */
+   mask-image:radial-gradient(ellipse calc(var(--notch-span,60%) + 1%) 140% at 50% -20%,#000 54%,transparent 100%),
+     linear-gradient(90deg,transparent,#000 var(--notch-feather,6rem),#000 calc(100% - var(--notch-feather,6rem)),transparent);
+   mask-composite:intersect;
+ }
+
+}
+@media(max-width:740px){
+ html.personal{scroll-padding-top:72px}
+ .home-header{--notch-inset:.15rem;--notch-bottom:-.45rem;--notch-radius:1.55rem;--notch-span:74%;--notch-feather:2.15rem}
+}
 
 .home-mark img{display:block;width:34px;height:34px;border-radius:50%;object-fit:cover;outline:1px solid var(--line)}
 @media(max-width:740px){.home-mark img{width:30px;height:30px}}
