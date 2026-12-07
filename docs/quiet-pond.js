@@ -18,6 +18,7 @@
   const protectedArt = '.home-header, .activity-link, .koi-study, .skip';
   let width = 0, height = 0, scale = 1, fish = [], drops = [], guards = [];
   let pointer = null, frame = 0, last = 0, elapsed = 0, dropAt = 0;
+  let spawnAt=0,fishSerial=0,wakes=[];
   let dirty = true, ready = false, paused = false, timer;
 
   function syncSize() {
@@ -25,7 +26,11 @@
     const d = Math.min(1.5, window.devicePixelRatio || 1);
     if (width === w && height === h && scale === d) return;
     const sx = width ? w / width : 1, sy = height ? h / height : 1;
-    for (const f of fish) { f.x *= sx; f.y *= sy; }
+    for (const f of fish) {
+      f.x*=sx;f.y*=sy;f.target.x*=sx;f.target.y*=sy;f.wakeAnchor=null;
+      f.trail=f.trail.map(p=>({x:p.x*sx,y:p.y*sy}));
+    }
+    wakes=[];
     width = w; height = h; scale = d;
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
@@ -67,41 +72,118 @@
     }
     return out;
   }
-  function resetFish() {
-    const count = width < 620 ? 3 : 5;
-    fish = palette.slice(0,count).map(([ink, spots],i) => {
-      const y = height*(i+1)/(count+1);
-      const x = (i%2 ? .86 : .13)*width;
-      return {x,y,ink,spots,angle:rand()*tau, phase:rand()*tau,
-        size:(width<620?.33:.47)+rand()*.13,speed:25+rand()*14, turn:.33+rand()*.43};
-    });
+  const margin=32;
+  const slotCount=()=>width<620 ? 3 : 5;
+  const wrapAngle=a=>Math.atan2(Math.sin(a),Math.cos(a));
+  const entered=f=>f.x>=0&&f.x<=width&&f.y>=0&&f.y<=height;
+
+  function spawn() {
+    const side=Math.floor(rand()*4), horizontal=side<2, sign=side%2===0?1:-1;
+    const span=horizontal?width:height,cross=horizontal?height:width;
+    let lane=.5,best=-Infinity;
+    const depth=Math.min(115,span*.22);
+    for(let i=0;i<11;i++){
+      const candidate=.12+rand()*.76, crossPx=candidate*cross;
+      const inside=sign>0?depth:span-depth;
+      const gap=horizontal?nearest(inside,crossPx).gap:nearest(crossPx,inside).gap;
+      const score=Math.min(gap,86)+rand()*30;
+      if(score>best){best=score;lane=candidate;}
+    }
+    const [ink,spots]=palette[(fishSerial++)%palette.length];
+    const outer=sign>0?-margin:span+margin, inner=sign>0?depth:span-depth;
+    const lean=(rand()-.5)*Math.min(77,cross*.25);
+    const aim=clamp(lane*cross+lean,23,cross-23);
+    const x=horizontal?outer:lane*cross,y=horizontal?lane*cross:outer;
+    const target={x:horizontal?inner:aim,y:horizontal?aim:inner};
+    const phase=rand()*tau;
+    fish.push({x,y,ink,spots,side,phase,target,mode:'enter',born:elapsed,trail:[],trailAt:0,
+      angle:Math.atan2(target.y-y,target.x-x),turnRate:0,
+      size:(width<620?.33:.47)+rand()*.13,speed:30+rand()*13,
+      cruise:31+rand()*14,retargetAt:Infinity,departAt:elapsed+19+rand()*24,
+      rhythm:.28+rand()*.31,steerSign:rand()<.5?-1:1});
   }
-  function swim(f, dt) {
-    const near = nearest(f.x,f.y);
-    let ax = near.dx * Math.max(0,1-near.gap/77)*2.6;
-    let ay = near.dy * Math.max(0,1-near.gap/77)*2.6;
-    if (pointer) {
-      const dx=f.x-pointer.x, dy=f.y-pointer.y, d=Math.hypot(dx,dy);
-      if (d < 140) {
-        const force=(1-d/140)*4;
-        ax += force*(d ? dx/d : Math.cos(f.phase));
-        ay += force*(d ? dy/d : Math.sin(f.phase));
+  function chooseTurn(f) {
+    let best=-Infinity, choice;
+    const maxStep=Math.min(265,Math.max(132,Math.min(width,height)*.57));
+    for(let i=0;i<16;i++){
+      // Sample genuinely different headings, with occasional wide turns.
+      const a=f.angle+(rand()*2-1)*(i<10?1.43:2.63);
+      const reach=maxStep*(.56+rand()*.44);
+      const x=clamp(f.x+Math.cos(a)*reach,27,width-27);
+      const y=clamp(f.y+Math.sin(a)*reach,27,height-27);
+      const distance=Math.hypot(x-f.x,y-f.y);
+      if(distance<54)continue;
+      let novelty=100;
+      for(const p of f.trail)novelty=Math.min(novelty,Math.hypot(p.x-x,p.y-y));
+      const gap=Math.min(95,nearest(x,y).gap);
+      const mid=Math.min(55,nearest((f.x+x)*.5,(f.y+y)*.5).gap);
+      const mouse=pointer?Math.max(0,160-Math.hypot(x-pointer.x,y-pointer.y)):0;
+      const turn=wrapAngle(Math.atan2(y-f.y,x-f.x)-f.angle);
+      const score=.63*novelty+.45*gap+.22*mid-mouse*.9-12*Math.abs(turn)
+        +f.steerSign*turn*7+rand()*34;
+      if(score>best){best=score;choice={x,y};}
+    }
+    f.target=choice??{x:width*.5,y:height*.5};
+    f.retargetAt=elapsed+2.6+rand()*4.2;
+    f.steerSign=rand()<.5?-1:1;
+  }
+  function chooseExit(f) {
+    const options=[{x:-margin-12,y:f.y},{x:width+margin+12,y:f.y},
+      {x:f.x,y:-margin-12},{x:f.x,y:height+margin+12}];
+    let best=Infinity;
+    for(const [side,p] of options.entries()){
+      const dx=p.x-f.x,dy=p.y-f.y;
+      const turn=Math.abs(wrapAngle(Math.atan2(dy,dx)-f.angle));
+      const penalty=Math.hypot(dx,dy)+turn*58+(side===f.side?140:0)+rand()*24;
+      if(penalty<best){best=penalty;f.target=p;}
+    }
+    f.mode='exit';
+  }
+  function swim(f,dt) {
+    const distance=Math.hypot(f.target.x-f.x,f.target.y-f.y);
+    if(f.mode==='enter'&&entered(f)&&distance<37){
+      f.mode='wander';chooseTurn(f);
+    } else if(f.mode==='wander'){
+      if(elapsed>=f.departAt)chooseExit(f);
+      else if(distance<34||elapsed>=f.retargetAt)chooseTurn(f);
+    }
+    if(f.mode==='wander'&&elapsed>=f.trailAt){
+      f.trail.push({x:f.x,y:f.y});if(f.trail.length>9)f.trail.shift();
+      f.trailAt=elapsed+1.22;
+    }
+    const tx=f.target.x-f.x,ty=f.target.y-f.y, norm=Math.hypot(tx,ty)||1;
+    let ax=tx/norm,ay=ty/norm,caution=0;
+    if(f.mode==='wander'){
+      // Boundaries push gently rather than bouncing fish off an invisible wall.
+      const edge=48;
+      ax+=(Math.max(0,edge-f.x)-Math.max(0,edge-width+f.x))*.025;
+      ay+=(Math.max(0,edge-f.y)-Math.max(0,edge-height+f.y))*.025;
+    }
+    if(pointer) {
+      const dx=f.x-pointer.x,dy=f.y-pointer.y,d=Math.hypot(dx,dy);
+      if(d<139){
+        caution=1-d/139;
+        const away=d?Math.atan2(dy,dx):f.angle+f.steerSign*Math.PI*.5;
+        ax+=Math.cos(away)*caution*3.1;ay+=Math.sin(away)*caution*3.1;
       }
     }
-    for (const other of fish) {
-      if (other===f) continue;
-      const dx=f.x-other.x, dy=f.y-other.y, d=Math.hypot(dx,dy);
-      if (d>0 && d<49) { ax += dx/d*(1-d/49); ay += dy/d*(1-d/49); }
+    for(const other of fish){
+      if(other===f)continue;
+      const dx=f.x-other.x,dy=f.y-other.y,d=Math.hypot(dx,dy);
+      if(d>0&&d<53){ax+=dx/d*(1-d/53)*1.1;ay+=dy/d*(1-d/53)*1.1;}
     }
-    const edge = 28;
-    ax += (Math.max(0,edge-f.x)-Math.max(0,edge-width+f.x))/edge*2;
-    ay += (Math.max(0,edge-f.y)-Math.max(0,edge-height+f.y))/edge*2;
-    const drift = f.angle + Math.sin(elapsed*f.turn+f.phase)*.47;
-    const desired = Math.atan2(Math.sin(drift)+ay,Math.cos(drift)+ax);
-    const delta = Math.atan2(Math.sin(desired-f.angle),Math.cos(desired-f.angle));
-    f.angle += clamp(delta,-2*dt,2*dt);
-    f.x = clamp(f.x + Math.cos(f.angle)*f.speed*dt,-8,width+8);
-    f.y = clamp(f.y + Math.sin(f.angle)*f.speed*dt,-8,height+8);
+    const turn=wrapAngle(Math.atan2(ay,ax)-f.angle);
+    const targetTurn=clamp(turn*1.85,-1.85,1.85);
+    f.turnRate+=(targetTurn-f.turnRate)*(1-Math.exp(-dt*4.8));
+    f.angle=wrapAngle(f.angle+f.turnRate*dt);
+    const glide=.99+.22*Math.sin(elapsed*f.rhythm+f.phase);
+    const desiredSpeed=f.cruise*glide*(1-.27*Math.min(1,Math.abs(turn))-.20*caution);
+    f.speed+=(desiredSpeed-f.speed)*(1-Math.exp(-dt*1.5));
+    f.x+=Math.cos(f.angle)*f.speed*dt;
+    f.y+=Math.sin(f.angle)*f.speed*dt;
+    if(f.mode==='enter'&&elapsed-f.born>10){f.mode='wander';chooseTurn(f);}
+    if(f.mode==='exit')return f.x>=-margin&&f.x<=width+margin&&f.y>=-margin&&f.y<=height+margin;
+    return elapsed-f.born<64; // Defensive upper bound; normal exits swim out of frame.
   }
   function drawFish(f, fade) {
     // Articulated tail, clipped markings, and fins adapted from the pond study.
@@ -139,6 +221,41 @@
     ctx.fillStyle='#212526';ctx.fillRect(18,-3,1.9,1.9);ctx.fillRect(18,3,1.9,1.9);
     ctx.restore();
   }
+  function leaveWake(f) {
+    const last=f.wakeAnchor, lim=10+f.size*4;
+    if(last&&Math.hypot(last.x-f.x,last.y-f.y)<lim)return;
+    f.wakeAnchor={x:f.x,y:f.y};
+    const stern=f.size*20;
+    const x=f.x-Math.cos(f.angle)*stern,y=f.y-Math.sin(f.angle)*stern;
+    if(x < -25 || x > width+25 || y < -25 || y > height+25 ||
+       nearest(x,y).gap<10 || (pointer && Math.hypot(pointer.x-x,pointer.y-y)<62))return;
+    wakes.push({x,y,angle:f.angle,size:f.size,born:elapsed,sway:Math.sin(elapsed*4+f.phase)});
+    if(wakes.length>46)wakes.shift();
+  }
+  function drawWakes(fade) {
+    wakes=wakes.filter(w=>elapsed-w.born<2.1);
+    for(const w of wakes) {
+      const age=elapsed-w.born,p=age/2.1;
+      const rx=(3+age*9)*w.size,ry=(7+age*19)*w.size;
+      const x=w.x-Math.cos(w.angle)*age*2,y=w.y-Math.sin(w.angle)*age*2;
+      const clear=smooth((nearest(x,y).gap-Math.max(rx,ry))/29);
+      const avoid=pointer?smooth((Math.hypot(pointer.x-x,pointer.y-y)-25)/69):1;
+      const alpha=.34*fade*clear*avoid*smooth(age/.23)*(1-p)**1.45;
+      if(alpha<.006)continue;
+      ctx.save();ctx.translate(x,y);ctx.rotate(w.angle+w.sway*.065);
+      ctx.lineWidth=.85;
+      for(const side of [-1,1]){
+        ctx.globalAlpha=alpha*(side===1?.82:1);
+        ctx.strokeStyle=side===1?'#b6d0c5':'#91b1ae';
+        ctx.beginPath();
+        // Two short arcs open out from the tail, rather than a stamped ring.
+        if(side<0)ctx.ellipse(0,0,rx,ry,0,Math.PI+.26,Math.PI+1.1+p*.33);
+        else ctx.ellipse(0,0,rx,ry,0,Math.PI-1.1-p*.33,Math.PI-.26);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
   function rain(fade) {
     if (elapsed >= dropAt) {
       dropAt = elapsed + .56 + rand()*.83;
@@ -169,7 +286,14 @@
     ctx.clearRect(0,0,width,height);
     const fade=smooth(elapsed/1.35);
     rain(fade);
-    for (const f of fish) {swim(f,dt);drawFish(f,fade);}
+    if(elapsed>=spawnAt && fish.length<slotCount()){
+      spawn();
+      spawnAt=elapsed+1.4+rand()*1.7;
+    }
+    fish=fish.filter(f=>swim(f,dt));
+    for(const f of fish)leaveWake(f);
+    drawWakes(fade);
+    for(const f of fish)drawFish(f,fade);
     // Hard erase behind protected content even if a fish crosses during scroll.
     ctx.globalCompositeOperation='destination-out';
     for(const b of guards) ctx.fillRect(b.l,b.t,b.r-b.l,b.b-b.t);
@@ -179,7 +303,7 @@
   function run() {
     if (frame || !ready || paused || reduce.matches || document.hidden) return;
     canvas.hidden=false;
-    if (!fish.length) {syncSize();resetFish();}
+    syncSize();
     last=0;dirty=true;frame=requestAnimationFrame(draw);
   }
   function stop(hide=true) {
@@ -194,8 +318,8 @@
   }
 
   const alreadyLoaded = document.readyState==='complete';
-  if (alreadyLoaded) timer=setTimeout(start,20000);
-  else window.addEventListener('load',()=>{timer=setTimeout(start,20000);},{once:true});
+  if (alreadyLoaded) timer=setTimeout(start,8000);
+  else window.addEventListener('load',()=>{timer=setTimeout(start,8000);},{once:true});
   control.addEventListener('click',()=>{
     paused=!paused;
     control.textContent=paused?'Play ambient pond':'Pause ambient pond';

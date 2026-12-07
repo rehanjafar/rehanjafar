@@ -3,16 +3,17 @@ const assert=require('node:assert/strict');
 const vm=require('node:vm');
 const fs=require('node:fs');
 const path=require('node:path');
-const source=fs.readFileSync(path.join(__dirname,'../docs/quiet-pond.js'),'utf8');
+const source=fs.readFileSync(path.join(__dirname,'../docs/quiet-pond.js'),'utf8')
+  .replace('    for(const f of fish)leaveWake(f);','    sample(fish);\n    for(const f of fish)leaveWake(f);');
 
 function scene({reduced=false,text=true}={}){
-  const listeners={}, timers=new Map(), raf=new Map(), erasures=[], positions=[];
-  let clock=0,id=0,rings=0,seed=41;
+  const listeners={}, timers=new Map(), raf=new Map(), erasures=[], positions=[],fleet=[];
+  let clock=0,id=0,rings=0,wavelets=0,seed=41;
   const noop=()=>{};
   const ctx={
     save:noop,restore:noop,setTransform:noop,beginPath:noop,moveTo:noop,lineTo:noop,
     bezierCurveTo:noop,quadraticCurveTo:noop,fill:noop,clip:noop,rotate:noop,scale:noop,
-    translate:(x,y)=>positions.push([x,y]), clearRect:noop, ellipse:()=>{rings++;},stroke:noop,
+    translate:(x,y)=>positions.push([x,y]), clearRect:noop, ellipse:(...a)=>{if(a[6]-a[5]>6)rings++;else wavelets++;},stroke:noop,
     createLinearGradient:()=>({addColorStop:noop}),
     fillRect(...args){if(this.globalCompositeOperation==='destination-out')erasures.push(args);}
   };
@@ -30,7 +31,7 @@ function scene({reduced=false,text=true}={}){
   const math=Object.create(Math);
   math.random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
   vm.runInNewContext(source,{document:doc,window:win,Math:math,matchMedia:()=>motion,
-    NodeFilter:{SHOW_TEXT:4},setTimeout:(fn,ms)=>{timers.set(++id,{fn,due:clock+ms});return id;},
+    sample:f=>fleet.push(Array.from(f,v=>({...v}))),NodeFilter:{SHOW_TEXT:4},setTimeout:(fn,ms)=>{timers.set(++id,{fn,due:clock+ms});return id;},
     clearTimeout:k=>timers.delete(k),requestAnimationFrame:fn=>{raf.set(++id,fn);return id;},
     cancelAnimationFrame:k=>raf.delete(k)});
   function advance(ms){
@@ -38,12 +39,12 @@ function scene({reduced=false,text=true}={}){
     for(const [k,t] of timers)if(t.due<=clock){timers.delete(k);t.fn();}
   }
   function frames(n){while(n--){advance(34);const current=[...raf.values()];raf.clear();for(const fn of current)fn(clock);}}
-  return {canvas,button,motion,listeners,doc,raf,erasures,positions,advance,frames,get rings(){return rings;}};
+  return {canvas,button,motion,listeners,doc,raf,erasures,positions,fleet,advance,frames,get rings(){return rings;},get wavelets(){return wavelets;}};
 }
-test('starts only 20 seconds after load and pauses without leaving a canvas on screen',()=>{
+test('starts only 8 seconds after load and pauses without leaving a canvas on screen',()=>{
   const s=scene();
   s.advance(100000);assert.equal(s.canvas.hidden,true);
-  s.listeners.load();s.advance(19999);assert.equal(s.canvas.hidden,true);
+  s.listeners.load();s.advance(7999);assert.equal(s.canvas.hidden,true);
   s.advance(1);assert.equal(s.canvas.hidden,false);assert.equal(s.button.hidden,false);
   s.frames(45);
   assert(s.positions.length>0);assert(s.rings>0);
@@ -54,16 +55,36 @@ test('starts only 20 seconds after load and pauses without leaving a canvas on s
 });
 test('system reduced motion stops the animation or keeps it from starting',()=>{
   const s=scene({reduced:true});
-  s.listeners.load();s.advance(20000);
+  s.listeners.load();s.advance(8000);
   assert.equal(s.canvas.hidden,true);assert.equal(s.button.hidden,true);
   s.motion.matches=false;s.listeners.motion();assert.equal(s.canvas.hidden,false);
   s.motion.matches=true;s.listeners.motion();assert.equal(s.canvas.hidden,true);assert.equal(s.raf.size,0);
 });
-test('a nearby pointer changes fish trajectories and hides the closest koi',()=>{
+test('enters offscreen, picks distinct headings and exits without resetting on screen',()=>{
+  const s=scene({text:false});
+  s.listeners.load();s.advance(8000);s.frames(1);
+  const f=s.fleet[0][0];
+  assert(f.x<0||f.x>1000||f.y<0||f.y>700);
+  s.frames(1620);
+  const trace=s.fleet.map(agents=>agents.find(a=>a.phase===f.phase)).filter(Boolean);
+  const open=trace.filter(a=>a.mode==='wander');
+  assert(open.length>60);
+  assert(new Set(open.map(a=>a.target)).size>=3);
+  const angleBins=new Set(open.map(a=>Math.round(a.angle*2)));
+  assert(angleBins.size>=4);
+  const end=trace.at(-1);
+  assert(end.mode==='exit');
+  assert(end.x<0||end.x>1000||end.y<0||end.y>700);
+  assert(s.fleet.some(agents=>agents.length>1));
+  assert(s.wavelets>0);
+});
+test('nearby pointer produces an actual change of swimming direction',()=>{
   const a=scene({text:false}), b=scene({text:false});
-  for(const s of [a,b]){s.listeners.load();s.advance(20000);s.frames(40);s.positions.length=0;}
-  b.listeners.pointermove({pointerType:'mouse',clientX:130,clientY:117});
-  a.frames(24);b.frames(24);
-  assert.notDeepEqual(a.positions,b.positions);
-  assert(b.positions.length<a.positions.length);
+  for(const s of [a,b]){s.listeners.load();s.advance(8000);s.frames(80);}
+  const p=b.fleet.at(-1)[0];
+  b.listeners.pointermove({pointerType:'mouse',clientX:p.x+18,clientY:p.y+18});
+  a.frames(55);b.frames(55);
+  const q=b.fleet.at(-1)[0],r=a.fleet.at(-1)[0];
+  assert(Math.hypot(q.x-r.x,q.y-r.y)>6);
+  assert(Math.abs(Math.sin(q.angle-r.angle))>.15);
 });
