@@ -20,6 +20,3 @@ An Open SaaS extension for team workspaces. Background jobs recheck membership b
 
 **[PEDOT Multiphysics](https://github.com/rehanjafar/pedot-multiphysics)** · Scientific computing  
 An exploratory Python simulator for conductive polymer growth. The electric field updates as the deposits grow.
-
-**[Toggle](https://github.com/rehanjafar/toggle-app)** · Product design  
-A cat-themed, local-first tracker for habits, focus sessions, and a daily photo journal. [Try the app](https://toggle-eta.vercel.app/)
